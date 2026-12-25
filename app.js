@@ -386,6 +386,44 @@ function renderAiCard(pick) {
   return card;
 }
 
+function renderWarningCard(warning) {
+  const actionText = String(warning.action ?? "").trim();
+  const severe = actionText.includes("停損");
+  const card = createEl("article", `ai-warning-card${severe ? " ai-warning-severe" : ""}`);
+  const head = createEl("div", "ai-warning-head");
+  const titleWrap = createEl("div", "ai-card-title");
+  titleWrap.appendChild(createEl("div", "ai-company", warning.name || "未命名公司"));
+
+  const meta = createEl("div", "ai-meta");
+  meta.appendChild(createEl("span", "ai-stock-id", warning.stock_id));
+  if (actionText) {
+    meta.appendChild(createEl("span", "ai-warning-action", actionText));
+  }
+  titleWrap.appendChild(meta);
+  head.appendChild(titleWrap);
+  card.appendChild(head);
+
+  const reasons = Array.isArray(warning.reasons)
+    ? warning.reasons.map(reason => String(reason).trim()).filter(Boolean)
+    : (typeof warning.reasons === "string" && warning.reasons.trim()
+        ? [warning.reasons.trim()]
+        : []);
+  if (reasons.length) {
+    const block = createEl("div", "ai-warning-reasons");
+    block.appendChild(createEl("h4", "", "轉弱理由與提醒"));
+    const list = document.createElement("ul");
+    reasons.forEach(reason => list.appendChild(createEl("li", "", reason)));
+    block.appendChild(list);
+    card.appendChild(block);
+  }
+
+  const viewBtn = createEl("button", "ai-view-btn ai-warning-view-btn", "在表格中查看");
+  viewBtn.type = "button";
+  viewBtn.addEventListener("click", () => focusStockInTable(warning.stock_id));
+  card.appendChild(viewBtn);
+  return card;
+}
+
 function hideAiAnalysis() {
   const section = document.getElementById("aiAnalysisSection");
   if (section) section.hidden = true;
@@ -424,6 +462,7 @@ function renderAiAnalysis(data) {
   const generatedEl = document.getElementById("aiGeneratedAt");
   const summaryEl = document.getElementById("aiSummary");
   const picksEl = document.getElementById("aiPicks");
+  const warningsEl = document.getElementById("aiWarnings");
   const disclaimerEl = document.getElementById("aiDisclaimer");
   if (!generatedEl || !summaryEl || !picksEl || !disclaimerEl) return false;
 
@@ -436,6 +475,32 @@ function renderAiAnalysis(data) {
   summaryEl.textContent = typeof data.summary === "string" ? data.summary.trim() : "";
   summaryEl.hidden = !summaryEl.textContent;
   picksEl.replaceChildren(...sortedPicks.map(renderAiCard));
+
+  if (warningsEl) {
+    const warnings = Array.isArray(data.inventory_warnings)
+      ? data.inventory_warnings.filter(warning =>
+          warning && typeof warning === "object" && !Array.isArray(warning)
+          && String(warning.stock_id ?? "").trim() !== ""
+          && String(warning.action ?? "").trim() !== ""
+        )
+      : [];
+    if (warnings.length) {
+      const heading = createEl("h3", "ai-warnings-title", "⚠️ 庫存體檢與汰弱留強提醒");
+      const note = createEl(
+        "p",
+        "ai-warnings-note",
+        "以下依基本面、估值與技術面數據檢視目前庫存持股，提醒優先檢視或調整的標的；僅供參考，不構成投資建議。"
+      );
+      const cards = createEl("div", "ai-warning-cards");
+      warnings.forEach(warning => cards.appendChild(renderWarningCard(warning)));
+      warningsEl.replaceChildren(heading, note, cards);
+      warningsEl.hidden = false;
+    } else {
+      warningsEl.replaceChildren();
+      warningsEl.hidden = true;
+    }
+  }
+
   disclaimerEl.textContent = typeof data.disclaimer === "string" && data.disclaimer.trim()
     ? data.disclaimer.trim()
     : "AI 分析僅供參考，不構成投資建議。";
