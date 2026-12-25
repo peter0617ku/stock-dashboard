@@ -1583,9 +1583,9 @@
     "投資價值分數": 32.9,
     "Price(Est)": 225.0,
     "ref_price": 241.0,
-    "above_ma20": true,
-    "above_ma60": false,
-    "above_ma120": false,
+    "above_ma20": null,
+    "above_ma60": null,
+    "above_ma120": null,
     "above_ma240": false,
     "In Portfolio?": "YES"
   },
@@ -2335,7 +2335,7 @@
     "ref_price": 324.0,
     "above_ma20": false,
     "above_ma60": false,
-    "above_ma120": false,
+    "above_ma120": null,
     "above_ma240": false,
     "In Portfolio?": "NO"
   },
