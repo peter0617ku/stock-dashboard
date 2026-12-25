@@ -1,3 +1,5 @@
+[hidden] { display: none !important; }
+
 body {
     margin: 0;
     padding: 25px;
@@ -66,13 +68,129 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
 .peg-high { background: #da3633; color: white; }
 .stock-id { font-weight: 700; color: #58a6ff; }
 .company-name { font-weight: 600; color: #fff; }
+.ai-pick-badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #1f6feb;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.ai-panel {
+    background: #1d222a;
+    border: 1px solid #39414d;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.14);
+    overflow-wrap: anywhere;
+}
+.ai-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.ai-header h2 { margin: 0; color: #79c0ff; }
+.ai-updated { color: #9da7b3; font-size: 12px; line-height: 1.5; margin-top: 4px; }
+.ai-updated:empty { display: none; }
+.ai-summary {
+    color: #d0d7de;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 14px;
+    white-space: pre-line;
+}
+.ai-summary:empty { display: none; }
+.ai-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+.ai-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #22272e;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 15px;
+    min-width: 0;
+}
+.ai-card-head { display: flex; align-items: flex-start; gap: 10px; }
+.ai-rank {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #1f6feb;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+}
+.ai-card-title { min-width: 0; }
+.ai-company { color: #fff; font-size: 17px; font-weight: 700; line-height: 1.4; }
+.ai-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
+.ai-stock-id { color: #58a6ff; font-weight: 700; font-size: 13px; }
+.ai-stance {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.ai-stance-bullish { background: #173b2a; color: #7ee787; border: 1px solid #2ea043; }
+.ai-stance-neutral { background: #3a2f12; color: #e3b341; border: 1px solid #9e6a03; }
+.ai-stance-risk { background: #3d1719; color: #ff7b72; border: 1px solid #da3633; }
+.ai-score { color: #9da7b3; font-size: 12px; }
+.ai-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-tag {
+    background: #2d333b;
+    color: #c9d1d9;
+    border: 1px solid #484f58;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+}
+.ai-block {
+    background: #1b2027;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 9px 11px;
+}
+.ai-block h4 { margin: 0 0 5px; font-size: 12px; letter-spacing: .02em; }
+.ai-highlights h4 { color: #7ee787; }
+.ai-risks h4 { color: #ff7b72; }
+.ai-block ul { margin: 0; padding-left: 18px; color: #c9d1d9; font-size: 13px; line-height: 1.65; }
+.ai-block li + li { margin-top: 3px; }
+.ai-view-btn {
+    margin-top: auto;
+    width: 100%;
+    background: #1f6feb;
+    border-color: #388bfd;
+    font-weight: 700;
+}
+.ai-view-btn:hover { background: #388bfd; }
+.ai-disclaimer { margin-top: 12px; color: #9da7b3; font-size: 11px; line-height: 1.5; }
+.ai-disclaimer:empty { display: none; }
 @media (max-width: 1100px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 768px) {
     body { padding: 10px; }
     h1 { font-size: 27px; }
     h2 { font-size: 20px; }
-    .filter-panel { padding: 13px; }
+    .filter-panel, .ai-panel { padding: 13px; }
     .filter-grid { grid-template-columns: 1fr; }
+    .ai-picks { grid-template-columns: 1fr; }
     .filter-actions { width: 100%; }
     .filter-actions button { flex: 1; }
     .result-count { margin-left: 0; }

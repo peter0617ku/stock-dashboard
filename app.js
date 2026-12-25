@@ -1,6 +1,7 @@
 let table;
 let allStockData = [];
 let activeFilterState = {};
+let aiPicksByStockId = new Map();
 
 const columnOrder = [
   "編號", "報告日期", "投顧機構", "公司名稱", "stock_id",
@@ -220,6 +221,16 @@ function badge(text, cls = "") {
   return `<span class="badge ${cls}">${text}</span>`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+}
+
 function renderCell(key, value, row, type) {
   if (value === null || value === undefined || value === "") return "";
   if (type === "sort" || type === "type") {
@@ -262,15 +273,196 @@ function renderCell(key, value, row, type) {
     const b = value === true || String(value).toLowerCase() === "true" || String(value) === "1";
     return b ? badge("✔ True", "badge-true") : badge("✘ False", "badge-false");
   }
-  if (key === "stock_id") return `<span class="stock-id">${String(value)}</span>`;
-  if (key === "公司名稱") return `<span class="company-name">${String(value)}</span>`;
-  return String(value);
+  if (key === "stock_id") return `<span class="stock-id">${escapeHtml(value)}</span>`;
+  if (key === "公司名稱") {
+    const safeName = escapeHtml(value);
+    const stockId = String(row?.stock_id ?? "").trim();
+    const aiBadge = aiPicksByStockId.has(stockId)
+      ? ' <span class="ai-pick-badge" title="AI 推薦標的">🤖 AI</span>'
+      : "";
+    return `<span class="company-name">${safeName}</span>${aiBadge}`;
+  }
+  return escapeHtml(value);
 }
 
 function filterPortfolio(value) {
   const el = document.getElementById("portfolioFilter");
   if (el) el.value = value;
   applyAdvancedFilters();
+}
+
+function createEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined && text !== null) el.textContent = String(text);
+  return el;
+}
+
+function formatAiTimestamp(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString("zh-TW", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+}
+
+function aiStanceClass(stance) {
+  if (stance === "偏多觀察") return "ai-stance-bullish";
+  if (stance === "風險觀察") return "ai-stance-risk";
+  return "ai-stance-neutral";
+}
+
+function focusStockInTable(stockId) {
+  const id = String(stockId ?? "").trim();
+  if (!id || !table) return;
+  if (typeof clearAdvancedFilters === "function") clearAdvancedFilters();
+  table.search(id).draw();
+  const searchInput = document.querySelector("#stockTable_wrapper input[type='search']")
+    || document.querySelector(".dt-search input");
+  if (searchInput) searchInput.value = id;
+  const tableEl = document.getElementById("stockTable");
+  if (tableEl && typeof tableEl.scrollIntoView === "function") {
+    tableEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function renderAiCard(pick) {
+  const card = createEl("article", "ai-card");
+  const head = createEl("div", "ai-card-head");
+  const rank = numeric(pick.rank);
+  const rankEl = createEl("span", "ai-rank", `#${rank !== null ? rank : "-"}`);
+  const titleWrap = createEl("div", "ai-card-title");
+  titleWrap.appendChild(createEl("div", "ai-company", pick.name || "未命名公司"));
+
+  const meta = createEl("div", "ai-meta");
+  meta.appendChild(createEl("span", "ai-stock-id", pick.stock_id));
+  const stanceText = String(pick.stance ?? "").trim();
+  if (stanceText) {
+    meta.appendChild(createEl("span", `ai-stance ${aiStanceClass(stanceText)}`, stanceText));
+  }
+  const score = numeric(pick.score);
+  if (score !== null) {
+    meta.appendChild(createEl("span", "ai-score", `投資價值分數 ${score.toFixed(1)}`));
+  }
+  titleWrap.appendChild(meta);
+  head.append(rankEl, titleWrap);
+  card.appendChild(head);
+
+  const tags = Array.isArray(pick.tags)
+    ? pick.tags.map(tag => String(tag).trim()).filter(Boolean)
+    : [];
+  if (tags.length) {
+    const tagsWrap = createEl("div", "ai-tags");
+    tags.forEach(tag => tagsWrap.appendChild(createEl("span", "ai-tag", tag)));
+    card.appendChild(tagsWrap);
+  }
+
+  const addListBlock = (heading, items, className) => {
+    const values = Array.isArray(items)
+      ? items.map(item => String(item).trim()).filter(Boolean)
+      : [];
+    if (!values.length) return;
+    const block = createEl("div", `ai-block ${className}`);
+    block.appendChild(createEl("h4", "", heading));
+    const list = document.createElement("ul");
+    values.forEach(value => list.appendChild(createEl("li", "", value)));
+    block.appendChild(list);
+    card.appendChild(block);
+  };
+  addListBlock("亮點", pick.highlights, "ai-highlights");
+  addListBlock("風險提醒", pick.risks, "ai-risks");
+
+  const viewBtn = createEl("button", "ai-view-btn", "在表格中查看");
+  viewBtn.type = "button";
+  viewBtn.addEventListener("click", () => focusStockInTable(pick.stock_id));
+  card.appendChild(viewBtn);
+  return card;
+}
+
+function hideAiAnalysis() {
+  const section = document.getElementById("aiAnalysisSection");
+  if (section) section.hidden = true;
+}
+
+function renderAiAnalysis(data) {
+  const section = document.getElementById("aiAnalysisSection");
+  if (!section) return false;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    hideAiAnalysis();
+    return false;
+  }
+
+  const validPicks = Array.isArray(data.picks)
+    ? data.picks.filter(pick =>
+        pick && typeof pick === "object" && !Array.isArray(pick)
+        && String(pick.stock_id ?? "").trim() !== ""
+      )
+    : [];
+  if (!validPicks.length) {
+    hideAiAnalysis();
+    return false;
+  }
+
+  const sortedPicks = validPicks
+    .map((pick, index) => ({ pick, index }))
+    .sort((a, b) => {
+      const ra = numeric(a.pick.rank), rb = numeric(b.pick.rank);
+      if (ra === null && rb === null) return a.index - b.index;
+      if (ra === null) return 1;
+      if (rb === null) return -1;
+      return ra - rb || a.index - b.index;
+    })
+    .map(item => item.pick);
+
+  const generatedEl = document.getElementById("aiGeneratedAt");
+  const summaryEl = document.getElementById("aiSummary");
+  const picksEl = document.getElementById("aiPicks");
+  const disclaimerEl = document.getElementById("aiDisclaimer");
+  if (!generatedEl || !summaryEl || !picksEl || !disclaimerEl) return false;
+
+  aiPicksByStockId = new Map(
+    sortedPicks.map(pick => [String(pick.stock_id).trim(), pick])
+  );
+  generatedEl.textContent = data.generated_at
+    ? `更新時間：${formatAiTimestamp(data.generated_at)}`
+    : "";
+  summaryEl.textContent = typeof data.summary === "string" ? data.summary.trim() : "";
+  summaryEl.hidden = !summaryEl.textContent;
+  picksEl.replaceChildren(...sortedPicks.map(renderAiCard));
+  disclaimerEl.textContent = typeof data.disclaimer === "string" && data.disclaimer.trim()
+    ? data.disclaimer.trim()
+    : "AI 分析僅供參考，不構成投資建議。";
+  section.hidden = false;
+
+  if (table) {
+    table.rows().invalidate().draw(false);
+  }
+  return true;
+}
+
+function loadAiAnalysis() {
+  hideAiAnalysis();
+  fetch("ai_analysis.json?t=" + Date.now(), { cache: "no-store" })
+    .then(response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then(data => {
+      if (!renderAiAnalysis(data)) {
+        console.warn("AI 分析資料格式無效或沒有推薦標的，已隱藏區塊。");
+      }
+    })
+    .catch(err => {
+      console.info("AI 分析未載入，已隱藏區塊：", err.message);
+      hideAiAnalysis();
+    });
 }
 
 function initDashboard(data) {
@@ -327,6 +519,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".filter-panel select").forEach(el => {
     el.addEventListener("change", applyAdvancedFilters);
   });
+
+  loadAiAnalysis();
 
   fetch("stocks_dashboard.json?t=" + Date.now())
     .then(response => {
