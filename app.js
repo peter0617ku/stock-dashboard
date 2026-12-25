@@ -6,6 +6,7 @@ const columnOrder = [
   "編號", "報告日期", "投顧機構", "公司名稱", "stock_id",
   "26年eps", "26年eps yoy", "26年本益比", "26年本益比(修正)", "26年PEG",
   "27年eps", "27年eps yoy", "27年本益比", "27年本益比(修正)", "27年PEG",
+  "28年eps", "28年eps yoy", "28年本益比", "28年本益比(修正)", "28年PEG",
   "投資價值分數", "Price(Est)", "ref_price",
   "above_ma20", "above_ma60", "above_ma120", "above_ma240", "In Portfolio?"
 ];
@@ -14,6 +15,7 @@ const columnTitleMap = {
   "ref_price": "Ref Price",
   "26年本益比(修正)": "26年本益比(修正)",
   "27年本益比(修正)": "27年本益比(修正)",
+  "28年本益比(修正)": "28年本益比(修正)",
   "above_ma20": "above_ma20",
   "above_ma60": "above_ma60",
   "above_ma120": "above_ma120",
@@ -36,11 +38,11 @@ function addBoundOptions(id, values, suffix = "") {
 
 function initFilterOptions() {
   const pe = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
-  ["pe26Min","pe26Max","pe27Min","pe27Max"].forEach(id => addBoundOptions(id, pe, " 倍"));
+  ["pe26Min","pe26Max","pe27Min","pe27Max","pe28Min","pe28Max"].forEach(id => addBoundOptions(id, pe, " 倍"));
   const yoy = [-100, -50, -20, -10, 0, 10, 20, 30, 50, 75, 100, 150, 200, 300];
-  ["yoy26Min","yoy26Max","yoy27Min","yoy27Max"].forEach(id => addBoundOptions(id, yoy, "%"));
+  ["yoy26Min","yoy26Max","yoy27Min","yoy27Max","yoy28Min","yoy28Max"].forEach(id => addBoundOptions(id, yoy, "%"));
   const peg = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 5, 10];
-  ["peg26Min","peg26Max","peg27Min","peg27Max"].forEach(id => addBoundOptions(id, peg, ""));
+  ["peg26Min","peg26Max","peg27Min","peg27Max","peg28Min","peg28Max"].forEach(id => addBoundOptions(id, peg, ""));
   const scores = [0, 10, 20, 30, 35, 40, 50, 60, 65, 70, 80, 90, 100];
   ["scoreMin","scoreMax"].forEach(id => addBoundOptions(id, scores, ""));
 }
@@ -62,10 +64,13 @@ function readFilters() {
   return {
     pe26Min: read("pe26Min"), pe26Max: read("pe26Max"),
     pe27Min: read("pe27Min"), pe27Max: read("pe27Max"),
+    pe28Min: read("pe28Min"), pe28Max: read("pe28Max"),
     yoy26Min: read("yoy26Min"), yoy26Max: read("yoy26Max"),
     yoy27Min: read("yoy27Min"), yoy27Max: read("yoy27Max"),
+    yoy28Min: read("yoy28Min"), yoy28Max: read("yoy28Max"),
     peg26Min: read("peg26Min"), peg26Max: read("peg26Max"),
     peg27Min: read("peg27Min"), peg27Max: read("peg27Max"),
+    peg28Min: read("peg28Min"), peg28Max: read("peg28Max"),
     scoreMin: read("scoreMin"), scoreMax: read("scoreMax"),
     portfolio: document.getElementById("portfolioFilter").value,
     ma: document.getElementById("maFilter").value
@@ -83,18 +88,24 @@ function inRange(value, min, max) {
 function rowPassesFilters(row, f) {
   const pe26 = numeric(getPEValue(row, "26"));
   const pe27 = numeric(getPEValue(row, "27"));
+  const pe28 = numeric(getPEValue(row, "28"));
   const yoy26 = numeric(row["26年eps yoy"]);
   const yoy27 = numeric(row["27年eps yoy"]);
+  const yoy28 = numeric(row["28年eps yoy"]);
   const peg26 = numeric(row["26年PEG"]);
   const peg27 = numeric(row["27年PEG"]);
+  const peg28 = numeric(row["28年PEG"]);
   const score = numeric(row["投資價值分數"]);
 
   if (!inRange(pe26, f.pe26Min, f.pe26Max)) return false;
   if (!inRange(pe27, f.pe27Min, f.pe27Max)) return false;
+  if (!inRange(pe28, f.pe28Min, f.pe28Max)) return false;
   if (!inRange(yoy26, f.yoy26Min, f.yoy26Max)) return false;
   if (!inRange(yoy27, f.yoy27Min, f.yoy27Max)) return false;
+  if (!inRange(yoy28, f.yoy28Min, f.yoy28Max)) return false;
   if (!inRange(peg26, f.peg26Min, f.peg26Max)) return false;
   if (!inRange(peg27, f.peg27Min, f.peg27Max)) return false;
+  if (!inRange(peg28, f.peg28Min, f.peg28Max)) return false;
   if (!inRange(score, f.scoreMin, f.scoreMax)) return false;
 
   const portfolio = String(row["In Portfolio?"] ?? "").trim().toUpperCase();
@@ -117,10 +128,13 @@ function updateFilterSummary() {
   };
   add("26 PE", f.pe26Min, f.pe26Max, "x");
   add("27 PE", f.pe27Min, f.pe27Max, "x");
+  add("28 PE", f.pe28Min, f.pe28Max, "x");
   add("26 YoY", f.yoy26Min, f.yoy26Max, "%");
   add("27 YoY", f.yoy27Min, f.yoy27Max, "%");
+  add("28 YoY", f.yoy28Min, f.yoy28Max, "%");
   add("26 PEG", f.peg26Min, f.peg26Max);
   add("27 PEG", f.peg27Min, f.peg27Max);
+  add("28 PEG", f.peg28Min, f.peg28Max);
   add("分數", f.scoreMin, f.scoreMax);
   if (f.portfolio) labels.push(f.portfolio === "YES" ? "僅在庫存" : "僅不在庫存");
   if (f.ma) labels.push(`站上 ${f.ma.replace("above_ma","MA")}`);
@@ -225,7 +239,7 @@ function renderCell(key, value, row, type) {
     const cls = adj === null || raw === null ? "" : adj < raw ? "badge-true" : adj > raw ? "badge-false" : "";
     return adj === null ? "" : badge(adj.toFixed(2), cls);
   }
-  if (key === "26年eps yoy" || key === "27年eps yoy") {
+  if (key === "26年eps yoy" || key === "27年eps yoy" || key === "28年eps yoy") {
     const n = numeric(value);
     if (n === null) return "";
     return badge(`${n.toFixed(1)}%`, n >= 50 ? "badge-true" : n >= 0 ? "peg-mid" : "badge-false");
