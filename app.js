@@ -174,6 +174,10 @@ function updateConfiguredFilterUI() {
   });
   const panel = document.querySelector(".filter-panel");
   if (panel) panel.classList.toggle("has-configured-filters", totalConfigured > 0);
+  const filterTitle = document.getElementById("filterPanelTitle");
+  if (filterTitle) {
+    filterTitle.textContent = `🔍 進階選股條件（已設定 ${totalConfigured} 項條件）`;
+  }
 }
 
 function applyAdvancedFilters() {
@@ -327,9 +331,12 @@ function focusStockInTable(stockId) {
   const searchInput = document.querySelector("#stockTable_wrapper input[type='search']")
     || document.querySelector(".dt-search input");
   if (searchInput) searchInput.value = id;
-  const tableEl = document.getElementById("stockTable");
+  const tableEl = document.getElementById("stockTable_wrapper")
+    || document.getElementById("stockTable");
   if (tableEl && typeof tableEl.scrollIntoView === "function") {
-    tableEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    requestAnimationFrame(() => {
+      tableEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 }
 
@@ -427,6 +434,13 @@ function renderWarningCard(warning) {
 function hideAiAnalysis() {
   const section = document.getElementById("aiAnalysisSection");
   if (section) section.hidden = true;
+  const picksPanel = document.getElementById("aiPicksPanel");
+  if (picksPanel) picksPanel.open = false;
+  const warningsPanel = document.getElementById("aiWarningsPanel");
+  if (warningsPanel) {
+    warningsPanel.open = false;
+    warningsPanel.hidden = true;
+  }
 }
 
 function renderAiAnalysis(data) {
@@ -462,13 +476,31 @@ function renderAiAnalysis(data) {
   const generatedEl = document.getElementById("aiGeneratedAt");
   const summaryEl = document.getElementById("aiSummary");
   const picksEl = document.getElementById("aiPicks");
+  const picksPanel = document.getElementById("aiPicksPanel");
+  const picksTitleEl = document.getElementById("aiPicksTitle");
   const warningsEl = document.getElementById("aiWarnings");
+  const warningsPanel = document.getElementById("aiWarningsPanel");
+  const warningsTitleEl = document.getElementById("aiWarningsTitle");
   const disclaimerEl = document.getElementById("aiDisclaimer");
   if (!generatedEl || !summaryEl || !picksEl || !disclaimerEl) return false;
+
+  const warnings = Array.isArray(data.inventory_warnings)
+    ? data.inventory_warnings.filter(warning =>
+        warning && typeof warning === "object" && !Array.isArray(warning)
+        && String(warning.stock_id ?? "").trim() !== ""
+        && String(warning.action ?? "").trim() !== ""
+      )
+    : [];
 
   aiPicksByStockId = new Map(
     sortedPicks.map(pick => [String(pick.stock_id).trim(), pick])
   );
+  if (picksTitleEl) {
+    picksTitleEl.textContent = `🤖 AI 精選推薦標的（共 ${sortedPicks.length} 檔）`;
+  }
+  if (warningsTitleEl) {
+    warningsTitleEl.textContent = `⚠️ AI 庫存體檢與警示（共 ${warnings.length} 檔）`;
+  }
   generatedEl.textContent = data.generated_at
     ? `更新時間：${formatAiTimestamp(data.generated_at)}`
     : "";
@@ -477,15 +509,7 @@ function renderAiAnalysis(data) {
   picksEl.replaceChildren(...sortedPicks.map(renderAiCard));
 
   if (warningsEl) {
-    const warnings = Array.isArray(data.inventory_warnings)
-      ? data.inventory_warnings.filter(warning =>
-          warning && typeof warning === "object" && !Array.isArray(warning)
-          && String(warning.stock_id ?? "").trim() !== ""
-          && String(warning.action ?? "").trim() !== ""
-        )
-      : [];
     if (warnings.length) {
-      const heading = createEl("h3", "ai-warnings-title", "⚠️ 庫存體檢與汰弱留強提醒");
       const note = createEl(
         "p",
         "ai-warnings-note",
@@ -493,17 +517,26 @@ function renderAiAnalysis(data) {
       );
       const cards = createEl("div", "ai-warning-cards");
       warnings.forEach(warning => cards.appendChild(renderWarningCard(warning)));
-      warningsEl.replaceChildren(heading, note, cards);
+      warningsEl.replaceChildren(note, cards);
       warningsEl.hidden = false;
+      if (warningsPanel) warningsPanel.hidden = false;
     } else {
       warningsEl.replaceChildren();
       warningsEl.hidden = true;
+      if (warningsPanel) {
+        warningsPanel.open = false;
+        warningsPanel.hidden = true;
+      }
     }
+  } else if (warningsPanel) {
+    warningsPanel.hidden = true;
   }
 
   disclaimerEl.textContent = typeof data.disclaimer === "string" && data.disclaimer.trim()
     ? data.disclaimer.trim()
     : "AI 分析僅供參考，不構成投資建議。";
+  if (picksPanel) picksPanel.open = false;
+  if (warningsPanel) warningsPanel.open = false;
   section.hidden = false;
 
   if (table) {

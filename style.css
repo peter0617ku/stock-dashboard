@@ -14,12 +14,58 @@ h3 { margin: 0 0 14px; color: #79c0ff; font-size: 17px; }
 p { margin: 0; }
 .summaryBar {
     background: #22272e; border: 1px solid #30363d; border-radius: 10px;
-    padding: 12px 18px; margin-bottom: 18px; font-size: 16px;
+    padding: 12px 18px; margin-bottom: 12px; font-size: 16px;
 }
-.filter-panel {
-    background: #1d222a; border: 1px solid #39414d; border-radius: 14px;
-    padding: 20px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.14);
+.accordion-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
 }
+.accordion-panel {
+    background: #1d222a;
+    border: 1px solid #39414d;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.14);
+    overflow: hidden;
+}
+.accordion-stack .accordion-panel { margin-bottom: 0; }
+.accordion-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 50px;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    color: #e6edf3;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    transition: background .15s;
+}
+.accordion-summary::-webkit-details-marker { display: none; }
+.accordion-summary::marker { content: ""; }
+.accordion-summary:hover { background: #252c36; }
+.accordion-summary:focus-visible { outline: 2px solid #58a6ff; outline-offset: -2px; }
+.accordion-title { min-width: 0; }
+.accordion-arrow {
+    flex: 0 0 auto;
+    display: inline-block;
+    color: #9da7b3;
+    font-size: 12px;
+    transition: transform .2s ease;
+}
+.accordion-panel[open] > .accordion-summary .accordion-arrow { transform: rotate(90deg); }
+.accordion-body {
+    padding: 12px 16px 16px;
+    border-top: 1px solid #30363d;
+}
+.filter-panel { margin-bottom: 10px; }
 .filter-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .filter-heading p, .hint { color: #9da7b3; font-size: 12px; line-height: 1.5; margin-top: 5px; }
 .filter-actions, .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -81,24 +127,10 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
     white-space: nowrap;
 }
 .ai-panel {
-    background: #1d222a;
-    border: 1px solid #39414d;
-    border-radius: 14px;
-    padding: 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 6px 20px rgba(0,0,0,.14);
+    margin-bottom: 10px;
     overflow-wrap: anywhere;
 }
-.ai-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-}
-.ai-header h2 { margin: 0; color: #79c0ff; }
-.ai-updated { color: #9da7b3; font-size: 12px; line-height: 1.5; margin-top: 4px; }
+.ai-updated { color: #9da7b3; font-size: 12px; line-height: 1.5; margin-bottom: 8px; }
 .ai-updated:empty { display: none; }
 .ai-summary {
     color: #d0d7de;
@@ -184,18 +216,9 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
 .ai-disclaimer { margin-top: 12px; color: #9da7b3; font-size: 11px; line-height: 1.5; }
 .ai-disclaimer:empty { display: none; }
 .ai-warnings {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid #39414d;
     overflow-wrap: anywhere;
 }
 .ai-warnings:empty { display: none; }
-.ai-warnings-title {
-    margin: 0 0 4px;
-    color: #f0b72f;
-    font-size: 18px;
-    font-weight: 700;
-}
 .ai-warnings-note {
     color: #9da7b3;
     font-size: 12px;
@@ -258,7 +281,9 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
     body { padding: 10px; }
     h1 { font-size: 27px; }
     h2 { font-size: 20px; }
-    .filter-panel, .ai-panel { padding: 13px; }
+    .accordion-summary { min-height: 48px; padding: 12px 14px; font-size: 14px; gap: 8px; }
+    .accordion-body { padding: 12px 14px 14px; }
+    .filter-body .filter-heading p { margin-top: 0; }
     .filter-grid { grid-template-columns: 1fr; }
     .ai-picks, .ai-warning-cards { grid-template-columns: 1fr; }
     .filter-actions { width: 100%; }

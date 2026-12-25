@@ -14,41 +14,56 @@
     <h1>📈 Stock Dashboard</h1>
     <div id="summaryBar" class="summaryBar">Loading...</div>
 
-    <section id="aiAnalysisSection" class="ai-panel" hidden>
-        <div class="ai-header">
-            <div>
-                <h2>🤖 AI 選股分析與推薦摘要</h2>
+    <section id="aiAnalysisSection" class="ai-panel accordion-stack" hidden>
+        <details id="aiPicksPanel" class="accordion-panel">
+            <summary class="accordion-summary">
+                <span id="aiPicksTitle" class="accordion-title">🤖 AI 精選推薦標的（共 0 檔）</span>
+                <span class="accordion-arrow" aria-hidden="true">▶</span>
+            </summary>
+            <div class="accordion-body">
                 <p id="aiGeneratedAt" class="ai-updated"></p>
+                <p id="aiSummary" class="ai-summary"></p>
+                <div id="aiPicks" class="ai-picks"></div>
+                <p id="aiDisclaimer" class="ai-disclaimer"></p>
             </div>
-        </div>
-        <p id="aiSummary" class="ai-summary"></p>
-        <div id="aiPicks" class="ai-picks"></div>
-        <div id="aiWarnings" class="ai-warnings"></div>
-        <p id="aiDisclaimer" class="ai-disclaimer"></p>
+        </details>
+        <details id="aiWarningsPanel" class="accordion-panel ai-warnings-panel" hidden>
+            <summary class="accordion-summary">
+                <span id="aiWarningsTitle" class="accordion-title">⚠️ AI 庫存體檢與警示（共 0 檔）</span>
+                <span class="accordion-arrow" aria-hidden="true">▶</span>
+            </summary>
+            <div class="accordion-body">
+                <div id="aiWarnings" class="ai-warnings"></div>
+            </div>
+        </details>
     </section>
 
-    <section class="filter-panel">
-        <div class="filter-heading">
-            <div>
-                <h2>進階選股條件</h2>
-                <p>各條件可同時使用；上下限留白代表不限制。數值以資料來源原始欄位判斷。</p>
+    <details id="filterPanel" class="filter-panel accordion-panel">
+        <summary class="accordion-summary">
+            <span id="filterPanelTitle" class="accordion-title">🔍 進階選股條件（已設定 0 項條件）</span>
+            <span class="accordion-arrow" aria-hidden="true">▶</span>
+        </summary>
+        <div class="accordion-body filter-body">
+            <div class="filter-heading">
+                <div>
+                    <p>各條件可同時使用；上下限留白代表不限制。數值以資料來源原始欄位判斷。</p>
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="primary-btn" id="applyFilters">套用條件</button>
+                    <button type="button" id="clearFilters">清除條件</button>
+                </div>
             </div>
-            <div class="filter-actions">
-                <button type="button" class="primary-btn" id="applyFilters">套用條件</button>
-                <button type="button" id="clearFilters">清除條件</button>
+
+            <div class="preset-row">
+                <span class="preset-label">快速策略</span>
+                <button type="button" class="preset-btn" data-preset="convergence">高成長估值收斂</button>
+                <button type="button" class="preset-btn" data-preset="growth">成長股合理價</button>
+                <button type="button" class="preset-btn" data-preset="lowpe">低本益比</button>
+                <button type="button" class="preset-btn" data-preset="highgrowth">高成長潛力</button>
+                <button type="button" class="preset-btn" data-preset="leftside">左側觀察名單</button>
             </div>
-        </div>
 
-        <div class="preset-row">
-            <span class="preset-label">快速策略</span>
-            <button type="button" class="preset-btn" data-preset="convergence">高成長估值收斂</button>
-            <button type="button" class="preset-btn" data-preset="growth">成長股合理價</button>
-            <button type="button" class="preset-btn" data-preset="lowpe">低本益比</button>
-            <button type="button" class="preset-btn" data-preset="highgrowth">高成長潛力</button>
-            <button type="button" class="preset-btn" data-preset="leftside">左側觀察名單</button>
-        </div>
-
-        <div class="filter-grid">
+            <div class="filter-grid">
             <div class="filter-group">
                 <h3>本益比 PE</h3>
                 <label for="pe26Min">2026 PE 下限</label>
@@ -128,12 +143,13 @@
             </div>
         </div>
 
-        <div class="active-filters">
-            <strong>目前篩選結果：</strong>
-            <span id="filterSummary">尚未套用額外條件</span>
-            <span class="result-count" id="resultCount">載入中…</span>
+            <div class="active-filters">
+                <strong>目前篩選結果：</strong>
+                <span id="filterSummary">尚未套用額外條件</span>
+                <span class="result-count" id="resultCount">載入中…</span>
+            </div>
         </div>
-    </section>
+    </details>
 
     <div class="toolbar">
         <button type="button" onclick="filterPortfolio('')">全部庫存狀態</button>
