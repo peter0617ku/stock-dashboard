@@ -440,6 +440,7 @@ function hideAiAnalysis() {
   if (warningsPanel) {
     warningsPanel.open = false;
     warningsPanel.hidden = true;
+    warningsPanel.setAttribute("hidden", "");
   }
 }
 
@@ -519,24 +520,26 @@ function renderAiAnalysis(data) {
       warnings.forEach(warning => cards.appendChild(renderWarningCard(warning)));
       warningsEl.replaceChildren(note, cards);
       warningsEl.hidden = false;
-      if (warningsPanel) warningsPanel.hidden = false;
     } else {
       warningsEl.replaceChildren();
       warningsEl.hidden = true;
-      if (warningsPanel) {
-        warningsPanel.open = false;
-        warningsPanel.hidden = true;
-      }
     }
-  } else if (warningsPanel) {
-    warningsPanel.hidden = true;
   }
 
   disclaimerEl.textContent = typeof data.disclaimer === "string" && data.disclaimer.trim()
     ? data.disclaimer.trim()
     : "AI 分析僅供參考，不構成投資建議。";
   if (picksPanel) picksPanel.open = false;
-  if (warningsPanel) warningsPanel.open = false;
+  if (warningsPanel) {
+    warningsPanel.open = false;
+    if (warnings.length) {
+      warningsPanel.hidden = false;
+      warningsPanel.removeAttribute("hidden");
+    } else {
+      warningsPanel.hidden = true;
+      warningsPanel.setAttribute("hidden", "");
+    }
+  }
   section.hidden = false;
 
   if (table) {
