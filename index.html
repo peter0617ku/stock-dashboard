@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stock Dashboard</title>
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <meta name="referrer" content="no-referrer">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261227-3">
+    <link rel="stylesheet" href="style.css?v=20261227-4">
 </head>
 <body>
 <div class="container">
@@ -205,6 +207,57 @@
     </div>
     <table id="stockTable" class="display nowrap" style="width:100%"></table>
 </div>
-<script src="app.js?v=20261227-3"></script>
+
+<button id="reportLockBtn" type="button" class="report-lock-btn" aria-label="解鎖研究報告" title="輸入密碼解鎖研究報告">🔒 報告解鎖</button>
+<div id="reportToast" class="report-toast" role="status" aria-live="polite" hidden></div>
+
+<div id="reportPasswordModal" class="report-modal" role="dialog" aria-modal="true" aria-labelledby="reportPasswordTitle" hidden>
+    <div class="report-modal-card" role="document">
+        <button type="button" class="report-modal-close" id="reportPasswordClose" aria-label="關閉密碼視窗">✕</button>
+        <h2 id="reportPasswordTitle" class="report-modal-title">🔐 解鎖研究報告</h2>
+        <p class="report-modal-desc">研究報告截圖與索引已加密；密碼只在此瀏覽器內用於解密，不會傳送到伺服器。</p>
+        <form id="reportPasswordForm" novalidate>
+            <label class="report-field-label" for="reportPasswordInput">報告密碼</label>
+            <div class="report-password-row">
+                <input id="reportPasswordInput" type="password" autocomplete="current-password" spellcheck="false" placeholder="請輸入每週同步密碼" required>
+                <button type="button" id="reportPasswordToggle" class="report-mini-btn" aria-label="顯示密碼">顯示</button>
+            </div>
+            <label class="report-remember-row" for="reportRememberPassword">
+                <input type="checkbox" id="reportRememberPassword">
+                <span>記住此裝置（密碼會存在此瀏覽器 localStorage，之後免重複輸入）</span>
+            </label>
+            <p id="reportPasswordError" class="report-error" role="alert" hidden></p>
+            <div class="report-modal-actions">
+                <button type="button" id="reportPasswordCancel">取消</button>
+                <button type="submit" id="reportPasswordSubmit" class="primary-btn">解鎖</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="reportLightbox" class="report-lightbox" role="dialog" aria-modal="true" aria-label="研究報告預覽" hidden>
+    <div class="report-lightbox-top">
+        <div class="report-lightbox-heading">
+            <div id="reportLightboxTitle" class="report-lightbox-title"></div>
+            <div id="reportLightboxSub" class="report-lightbox-sub"></div>
+        </div>
+        <button type="button" id="reportLightboxClose" class="report-lightbox-close" aria-label="關閉報告預覽">✕</button>
+    </div>
+    <div id="reportLightboxStage" class="report-lightbox-stage">
+        <img id="reportLightboxImage" class="report-lightbox-image" alt="" draggable="false" hidden>
+        <div id="reportLightboxStatus" class="report-lightbox-status" hidden>
+            <span id="reportLightboxSpinner" class="report-spinner" aria-hidden="true"></span>
+            <span id="reportLightboxStatusText">解密載入中…</span>
+            <button type="button" id="reportLightboxRetry" class="report-mini-btn" hidden>重試</button>
+        </div>
+    </div>
+    <div class="report-lightbox-bottom">
+        <button type="button" id="reportLightboxPrev" class="report-lightbox-nav">‹ 上一張</button>
+        <span id="reportLightboxCounter" class="report-lightbox-counter">1 / 1</span>
+        <button type="button" id="reportLightboxNext" class="report-lightbox-nav">下一張 ›</button>
+        <span class="report-lightbox-hint">點擊／雙指縮放，放大後可拖曳移動</span>
+    </div>
+</div>
+<script src="app.js?v=20261227-4"></script>
 </body>
 </html>
