@@ -566,6 +566,525 @@ function loadAiAnalysis() {
     });
 }
 
+// ── Market indices & market AI section ─────────────────────────────
+
+const MARKET_US_KEYS = ["dji", "ixic", "sox"];
+const MARKET_ALL_KEYS = ["taiex", "dji", "ixic", "sox"];
+const MARKET_MA_PERIODS = ["20", "60", "120", "240"];
+const MARKET_DEFAULT_NAMES = {
+  taiex: "台灣加權指數",
+  dji: "道瓊工業指數",
+  ixic: "那斯達克指數",
+  sox: "費城半導體指數"
+};
+const MARKET_CATEGORY_LABELS = {
+  valuation: "台股整體評價",
+  foreign_flows: "外資籌碼動向",
+  fed_rates_sox: "Fed／美債／費半連動",
+  exports_semiconductor: "台灣出口／半導體景氣"
+};
+let marketIndicesState = "loading";
+let marketAiState = "loading";
+
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+function safeHttpUrl(value) {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (!text) return null;
+  try {
+    const parsed = new URL(text);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    if (!parsed.hostname) return null;
+    return text;
+  } catch (err) {
+    return null;
+  }
+}
+
+function stringList(value) {
+  return Array.isArray(value)
+    ? value.map(item => String(item ?? "").trim()).filter(Boolean)
+    : [];
+}
+
+function formatMarketFixed(value, decimals = 2) {
+  const fixed = Math.abs(value).toFixed(decimals);
+  const parts = fixed.split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return parts.join(".");
+}
+
+function formatMarketValue(value, decimals = 2) {
+  const n = numeric(value);
+  if (n === null) return "—";
+  const threshold = 0.5 * Math.pow(10, -decimals);
+  const normalized = Math.abs(n) < threshold ? 0 : n;
+  const sign = normalized < 0 ? "-" : "";
+  return `${sign}${formatMarketFixed(normalized, decimals)}`;
+}
+
+function formatMarketSigned(value, decimals = 2, suffix = "") {
+  const n = numeric(value);
+  if (n === null) return "—";
+  const threshold = 0.5 * Math.pow(10, -decimals);
+  const normalized = Math.abs(n) < threshold ? 0 : n;
+  const sign = normalized > 0 ? "+" : normalized < 0 ? "-" : "";
+  return `${sign}${formatMarketFixed(normalized, decimals)}${suffix}`;
+}
+
+function formatMarketPercent(value, signed = true) {
+  const n = numeric(value);
+  if (n === null) return "—";
+  return signed
+    ? formatMarketSigned(n, 2, "%")
+    : `${formatMarketValue(n, 2)}%`;
+}
+
+function formatMarketDays(value) {
+  const n = numeric(value);
+  return n === null ? "—" : String(Math.round(n));
+}
+
+function isValidMarketIndexEntry(entry) {
+  return Boolean(
+    entry && typeof entry === "object" && !Array.isArray(entry)
+    && isNonEmptyString(entry.trade_date)
+    && numeric(entry.close) !== null
+  );
+}
+
+function appendMarketRangeBox(grid, title, entry, key) {
+  const box = createEl("div", "index-range-box");
+  box.appendChild(createEl("div", "index-range-title", title));
+  const swing = entry.swing_stats && typeof entry.swing_stats === "object"
+    ? entry.swing_stats[key] : null;
+  const stats = swing && typeof swing === "object" ? swing : {};
+  const closeHigh = stats.close_high && typeof stats.close_high === "object" ? stats.close_high : {};
+  const closeLow = stats.close_low && typeof stats.close_low === "object" ? stats.close_low : {};
+  const intradayHigh = stats.intraday_high && typeof stats.intraday_high === "object" ? stats.intraday_high : {};
+  const intradayLow = stats.intraday_low && typeof stats.intraday_low === "object" ? stats.intraday_low : {};
+
+  const addValueLine = (label, value, date) => {
+    const line = createEl("div", "index-range-line");
+    line.appendChild(document.createTextNode(`${label} `));
+    line.appendChild(createEl("strong", "", value));
+    if (isNonEmptyString(date)) {
+      line.appendChild(document.createTextNode(`（${date.trim()}）`));
+    }
+    box.appendChild(line);
+  };
+  addValueLine("收盤高", formatMarketValue(closeHigh.value), closeHigh.date);
+  addValueLine("收盤低", formatMarketValue(closeLow.value), closeLow.date);
+  addValueLine("日內高", formatMarketValue(intradayHigh.value), intradayHigh.date);
+  addValueLine("日內低", formatMarketValue(intradayLow.value), intradayLow.date);
+
+  const drawdown = entry.drawdown_from_high_pct && typeof entry.drawdown_from_high_pct === "object"
+    ? entry.drawdown_from_high_pct[key] : null;
+  const rebound = entry.rebound_from_low_pct && typeof entry.rebound_from_low_pct === "object"
+    ? entry.rebound_from_low_pct[key] : null;
+  const rangePos = entry.range_position_pct && typeof entry.range_position_pct === "object"
+    ? entry.range_position_pct[key] : null;
+  box.appendChild(createEl(
+    "div", "index-range-line",
+    `回檔 ${formatMarketPercent(drawdown)}｜反彈 ${formatMarketPercent(rebound)}`
+  ));
+  box.appendChild(createEl(
+    "div", "index-range-line",
+    `振幅 ${formatMarketPercent(stats.amplitude_close_pct, false)}｜區間位置 ${formatMarketPercent(rangePos, false)}`
+  ));
+  grid.appendChild(box);
+}
+
+function buildMarketIndexCard(key, entry, isTaiex) {
+  const card = createEl("article", `index-card${isTaiex ? " taiex-card" : ""}`);
+  card.dataset.index = key;
+
+  const head = createEl("div", "index-card-head");
+  const titleWrap = createEl("div", "index-title-wrap");
+  const nameEl = createEl("div", "index-name");
+  nameEl.appendChild(document.createTextNode(
+    isNonEmptyString(entry.name) ? entry.name.trim() : (MARKET_DEFAULT_NAMES[key] || key)
+  ));
+  if (isNonEmptyString(entry.symbol)) {
+    nameEl.appendChild(createEl("span", "index-symbol", entry.symbol.trim()));
+  }
+  titleWrap.appendChild(nameEl);
+  head.appendChild(titleWrap);
+  head.appendChild(createEl("span", "index-date", `交易日 ${entry.trade_date.trim()}`));
+  card.appendChild(head);
+
+  const priceRow = createEl("div", "index-price-row");
+  priceRow.appendChild(createEl("span", "index-close", formatMarketValue(entry.close)));
+  const change = numeric(entry.change);
+  const changePct = numeric(entry.change_pct);
+  const directionValue = change !== null ? change : changePct;
+  const direction = directionValue === null ? "flat"
+    : directionValue > 0 ? "up" : directionValue < 0 ? "down" : "flat";
+  const arrow = direction === "up" ? "▲" : direction === "down" ? "▼" : "—";
+  priceRow.appendChild(createEl(
+    "span", `index-change ${direction}`,
+    `${arrow} ${formatMarketSigned(change, 2)} 點（${formatMarketPercent(changePct)}）`
+  ));
+  card.appendChild(priceRow);
+
+  const sourceText = isNonEmptyString(entry.source) ? entry.source.trim() : "N/A";
+  const sourceParts = [`資料來源：${sourceText}`];
+  if (entry.fallback_used) sourceParts.push("Yahoo ^TWII 備援");
+  if (entry.cache_used && !sourceText.includes("快取")) sourceParts.push("本機快取");
+  card.appendChild(createEl(
+    "div",
+    `index-source${entry.fallback_used || entry.cache_used ? " index-source-warn" : ""}`,
+    sourceParts.join("｜")
+  ));
+
+  const metrics = createEl("div", "index-metrics");
+  const prevDate = isNonEmptyString(entry.prev_date) ? `（${entry.prev_date.trim()}）` : "";
+  metrics.appendChild(createEl(
+    "div", "index-consolidation",
+    `開盤 ${formatMarketValue(entry.open)}｜最高 ${formatMarketValue(entry.high)}｜最低 ${formatMarketValue(entry.low)}｜前收 ${formatMarketValue(entry.prev_close)}${prevDate}`
+  ));
+
+  const maGrid = createEl("div", "index-ma-grid");
+  const maData = entry.ma && typeof entry.ma === "object" ? entry.ma : {};
+  const maDevData = entry.ma_deviation_pct && typeof entry.ma_deviation_pct === "object"
+    ? entry.ma_deviation_pct : {};
+  const aboveMa = entry.above_ma && typeof entry.above_ma === "object" ? entry.above_ma : {};
+  MARKET_MA_PERIODS.forEach(period => {
+    const above = aboveMa[period] === true;
+    const below = aboveMa[period] === false;
+    const chip = createEl("div", `index-ma-chip${above ? " above" : below ? " below" : ""}`);
+    const periodLabel = period === "60" ? "MA60（季線）"
+      : period === "120" ? "MA120（半年線）"
+      : period === "240" ? "MA240（年線）"
+      : `MA${period}`;
+    chip.appendChild(createEl("span", "index-ma-label", periodLabel));
+    chip.appendChild(createEl("span", "index-ma-value", formatMarketValue(maData[period])));
+    const dev = numeric(maDevData[period]);
+    const devClass = dev === null ? "" : dev > 0 ? " up" : dev < 0 ? " down" : "";
+    chip.appendChild(createEl("span", `index-ma-dev${devClass}`, formatMarketPercent(dev)));
+    maGrid.appendChild(chip);
+  });
+  metrics.appendChild(maGrid);
+
+  const rangeGrid = createEl("div", "index-range-grid");
+  appendMarketRangeBox(rangeGrid, "近 6 個月（120 日）", entry, "6m");
+  appendMarketRangeBox(rangeGrid, "近 1 年（252 日）", entry, "1y");
+  metrics.appendChild(rangeGrid);
+
+  const consolidation = entry.consolidation && typeof entry.consolidation === "object"
+    ? entry.consolidation : {};
+  const band = consolidation.days_within_ma20_band && typeof consolidation.days_within_ma20_band === "object"
+    ? consolidation.days_within_ma20_band : {};
+  const recent20 = consolidation.recent_20d && typeof consolidation.recent_20d === "object"
+    ? consolidation.recent_20d : {};
+  const recent10 = consolidation.recent_10d && typeof consolidation.recent_10d === "object"
+    ? consolidation.recent_10d : {};
+  const consolidationEl = createEl("div", "index-consolidation");
+  consolidationEl.appendChild(createEl(
+    "div", "index-range-line",
+    `連續收盤於 MA20 ±5% 內：${formatMarketDays(band["5pct"])} 日｜±3% 內：${formatMarketDays(band["3pct"])} 日｜距近 60 日高點：${formatMarketDays(consolidation.days_since_60d_high)} 日`
+  ));
+  consolidationEl.appendChild(createEl(
+    "div", "index-range-line",
+    `近 20 日區間 ${formatMarketValue(recent20.low)}～${formatMarketValue(recent20.high)}（振幅 ${formatMarketPercent(recent20.amplitude_pct, false)}，位置 ${formatMarketPercent(recent20.position_pct, false)}）`
+  ));
+  consolidationEl.appendChild(createEl(
+    "div", "index-range-line",
+    `近 10 日區間 ${formatMarketValue(recent10.low)}～${formatMarketValue(recent10.high)}（振幅 ${formatMarketPercent(recent10.amplitude_pct, false)}，位置 ${formatMarketPercent(recent10.position_pct, false)}）`
+  ));
+  metrics.appendChild(consolidationEl);
+
+  card.appendChild(metrics);
+  return card;
+}
+
+function renderMarketIndices(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+  const indices = data.indices;
+  if (!indices || typeof indices !== "object" || Array.isArray(indices)) return false;
+  if (!MARKET_ALL_KEYS.every(key => isValidMarketIndexEntry(indices[key]))) return false;
+
+  const usRow = document.getElementById("usMarketRow");
+  const taiexRow = document.getElementById("taiexMarketRow");
+  const techSummary = document.getElementById("marketTechSummary");
+  if (!usRow || !taiexRow) return false;
+
+  usRow.replaceChildren(
+    ...MARKET_US_KEYS.map(key => buildMarketIndexCard(key, indices[key], false))
+  );
+  taiexRow.replaceChildren(buildMarketIndexCard("taiex", indices.taiex, true));
+
+  if (techSummary) {
+    const taiwanDate = isNonEmptyString(data.taiwan_trade_date)
+      ? data.taiwan_trade_date.trim() : indices.taiex.trade_date.trim();
+    const usDate = isNonEmptyString(data.us_trade_date)
+      ? data.us_trade_date.trim() : indices.ixic.trade_date.trim();
+    techSummary.textContent = `台股交易日 ${taiwanDate}｜美股交易日 ${usDate}｜技術指標由 Python 依公開日線計算：6m = 120 個交易日、1y = 252 個交易日；回檔／反彈以收盤價口徑計算。`;
+    techSummary.hidden = false;
+  }
+  return true;
+}
+
+function hideMarketIndices() {
+  marketIndicesState = "failed";
+  const usRow = document.getElementById("usMarketRow");
+  const taiexRow = document.getElementById("taiexMarketRow");
+  const techSummary = document.getElementById("marketTechSummary");
+  if (usRow) usRow.replaceChildren();
+  if (taiexRow) taiexRow.replaceChildren();
+  if (techSummary) {
+    techSummary.textContent = "";
+    techSummary.hidden = true;
+  }
+  updateMarketSectionVisibility();
+}
+
+function updateMarketSectionVisibility() {
+  const section = document.getElementById("marketSection");
+  if (!section) return;
+  const indicesEl = document.getElementById("marketIndices");
+  const indicesNote = document.getElementById("marketUnavailable");
+  const aiSection = document.getElementById("marketAiSection");
+  const aiNote = document.getElementById("marketAiUnavailable");
+  const indicesOk = marketIndicesState === "ok";
+  const indicesFailed = marketIndicesState === "failed";
+  const aiOk = marketAiState === "ok";
+  const aiFailed = marketAiState === "failed";
+  if (indicesEl) indicesEl.hidden = !indicesOk;
+  if (indicesNote) indicesNote.hidden = !indicesFailed;
+  if (aiSection) aiSection.hidden = !aiOk;
+  if (aiNote) aiNote.hidden = !(aiFailed && indicesOk);
+  section.hidden = !(indicesOk || aiOk || indicesFailed);
+}
+
+function loadMarketIndices() {
+  marketIndicesState = "loading";
+  updateMarketSectionVisibility();
+  fetch("market_indices.json?t=" + Date.now(), { cache: "no-store" })
+    .then(response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then(data => {
+      if (!renderMarketIndices(data)) {
+        console.warn("大盤指數資料格式無效，已隱藏大盤指數卡片。");
+        hideMarketIndices();
+        return;
+      }
+      marketIndicesState = "ok";
+      updateMarketSectionVisibility();
+    })
+    .catch(err => {
+      console.info("大盤指數資料未載入，已隱藏大盤指數卡片：", err.message);
+      hideMarketIndices();
+    });
+}
+
+function renderMarketListBlock(container, heading, items) {
+  if (!container) return;
+  container.replaceChildren();
+  const values = stringList(items);
+  if (!values.length) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  container.appendChild(createEl("h4", "", heading));
+  const list = document.createElement("ul");
+  values.forEach(value => list.appendChild(createEl("li", "", value)));
+  container.appendChild(list);
+}
+
+function renderMarketFundamentalBlock(container, items) {
+  if (!container) return;
+  container.replaceChildren();
+  const validItems = Array.isArray(items)
+    ? items.filter(item =>
+        item && typeof item === "object" && !Array.isArray(item) && isNonEmptyString(item.text)
+      )
+    : [];
+  if (!validItems.length) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  container.appendChild(createEl("h4", "", "📊 基本面與總經觀察"));
+  validItems.forEach(item => {
+    const wrap = createEl("div", "market-fundamental-item");
+    const category = isNonEmptyString(item.category) ? item.category.trim() : "";
+    wrap.appendChild(createEl(
+      "span", "market-category-tag",
+      MARKET_CATEGORY_LABELS[category] || category || "其他"
+    ));
+    wrap.appendChild(createEl("div", "market-claim-text", item.text.trim()));
+    if (isNonEmptyString(item.source_name) || isNonEmptyString(item.source_date) || isNonEmptyString(item.source_url)) {
+      const inline = createEl("span", "market-inline-source");
+      inline.appendChild(document.createTextNode("來源："));
+      const name = isNonEmptyString(item.source_name) ? item.source_name.trim() : "未標示來源";
+      const dateText = isNonEmptyString(item.source_date) ? item.source_date.trim() : "日期未標示";
+      const label = `${name}（${dateText}）`;
+      const url = safeHttpUrl(item.source_url);
+      if (url) {
+        const link = createEl("a", "", label);
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        inline.appendChild(link);
+      } else {
+        inline.appendChild(document.createTextNode(label));
+      }
+      wrap.appendChild(inline);
+    }
+    container.appendChild(wrap);
+  });
+}
+
+function renderMarketSourcesBlock(container, sources) {
+  if (!container) return;
+  container.replaceChildren();
+  if (!sources.length) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  container.appendChild(createEl("h4", "", "🔗 參考來源"));
+  const list = createEl("ul", "market-source-list");
+  sources.forEach(source => {
+    const li = document.createElement("li");
+    const name = source.name.trim();
+    const dateText = source.date.trim();
+    const url = safeHttpUrl(source.url);
+    if (url) {
+      const link = createEl("a", "", name);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      li.appendChild(link);
+    } else {
+      li.appendChild(document.createTextNode(name));
+    }
+    li.appendChild(createEl("span", "market-source-meta", `（${dateText}）`));
+    if (isNonEmptyString(source.title) && source.title.trim() !== name) {
+      li.appendChild(createEl("span", "market-source-meta", ` — ${source.title.trim()}`));
+    }
+    list.appendChild(li);
+  });
+  container.appendChild(list);
+}
+
+function marketRegimeClass(regime) {
+  const text = String(regime ?? "").trim();
+  if (text.startsWith("回檔")) return "market-regime-pullback";
+  if (text.startsWith("盤整")) return "market-regime-range";
+  if (text.startsWith("反彈")) return "market-regime-rebound";
+  return "market-regime-trend";
+}
+
+function hideMarketAi() {
+  marketAiState = "failed";
+  const panel = document.getElementById("marketAiPanel");
+  if (panel) panel.open = false;
+  updateMarketSectionVisibility();
+}
+
+function renderMarketAi(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+  if (!isNonEmptyString(data.data_date) || !isNonEmptyString(data.summary)) return false;
+  if (!Array.isArray(data.technical_position)
+    || !Array.isArray(data.fundamental_macro)
+    || !Array.isArray(data.left_side_view)
+    || !Array.isArray(data.risks)
+    || !Array.isArray(data.sources)) return false;
+  const sources = data.sources.filter(source =>
+    source && typeof source === "object" && !Array.isArray(source)
+    && isNonEmptyString(source.name) && isNonEmptyString(source.date)
+  );
+  if (!sources.length) return false;
+
+  const titleEl = document.getElementById("marketAiTitle");
+  const generatedEl = document.getElementById("marketAiGeneratedAt");
+  const regimeRow = document.getElementById("marketAiRegimeRow");
+  const regimeEl = document.getElementById("marketAiRegime");
+  const summaryEl = document.getElementById("marketAiSummary");
+  const technicalEl = document.getElementById("marketAiTechnical");
+  const fundamentalEl = document.getElementById("marketAiFundamental");
+  const leftSideEl = document.getElementById("marketAiLeftSide");
+  const risksEl = document.getElementById("marketAiRisks");
+  const sourcesEl = document.getElementById("marketAiSources");
+  const disclaimerEl = document.getElementById("marketAiDisclaimer");
+  const panel = document.getElementById("marketAiPanel");
+  if (!titleEl || !summaryEl || !technicalEl || !fundamentalEl || !leftSideEl
+    || !risksEl || !sourcesEl || !disclaimerEl) return false;
+
+  titleEl.textContent = `🌎 大盤 AI 分析（${data.data_date.trim()}）`;
+  if (generatedEl) {
+    const metaParts = [];
+    if (isNonEmptyString(data.generated_at)) {
+      metaParts.push(`更新時間：${formatAiTimestamp(data.generated_at)}`);
+    }
+    if (isNonEmptyString(data.model)) metaParts.push(`模型：${data.model.trim()}`);
+    if (isNonEmptyString(data.taiwan_trade_date) || isNonEmptyString(data.us_trade_date)) {
+      metaParts.push(
+        `台股交易日 ${isNonEmptyString(data.taiwan_trade_date) ? data.taiwan_trade_date.trim() : "—"}`
+        + `｜美股交易日 ${isNonEmptyString(data.us_trade_date) ? data.us_trade_date.trim() : "—"}`
+      );
+    }
+    generatedEl.textContent = metaParts.join("｜");
+    generatedEl.hidden = !metaParts.length;
+  }
+  if (regimeRow && regimeEl) {
+    if (isNonEmptyString(data.regime)) {
+      const regimeText = data.regime.trim();
+      regimeEl.className = `market-regime-badge ${marketRegimeClass(regimeText)}`;
+      regimeEl.textContent = regimeText;
+      regimeRow.hidden = false;
+    } else {
+      regimeEl.textContent = "";
+      regimeRow.hidden = true;
+    }
+  }
+  summaryEl.textContent = data.summary.trim();
+  summaryEl.hidden = false;
+
+  renderMarketListBlock(technicalEl, "📐 技術位階解讀", data.technical_position);
+  renderMarketFundamentalBlock(fundamentalEl, data.fundamental_macro);
+  renderMarketListBlock(leftSideEl, "🧭 左側價值觀察", data.left_side_view);
+  renderMarketListBlock(risksEl, "⚠️ 風險與追蹤訊號", data.risks);
+  renderMarketSourcesBlock(sourcesEl, sources);
+
+  disclaimerEl.textContent = isNonEmptyString(data.disclaimer)
+    ? data.disclaimer.trim()
+    : "AI 分析僅供參考，不構成投資建議。";
+  if (panel) panel.open = true;
+  return true;
+}
+
+function loadMarketAi() {
+  marketAiState = "loading";
+  updateMarketSectionVisibility();
+  fetch("market_ai_analysis.json?t=" + Date.now(), { cache: "no-store" })
+    .then(response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then(data => {
+      if (!renderMarketAi(data)) {
+        console.warn("大盤 AI 分析格式無效，已隱藏大盤 AI 區塊。");
+        hideMarketAi();
+        return;
+      }
+      marketAiState = "ok";
+      updateMarketSectionVisibility();
+    })
+    .catch(err => {
+      console.info("大盤 AI 分析未載入，已隱藏大盤 AI 區塊：", err.message);
+      hideMarketAi();
+    });
+}
+
 function initDashboard(data) {
   allStockData = data;
   const total = data.length;
@@ -621,6 +1140,8 @@ document.addEventListener("DOMContentLoaded", () => {
     el.addEventListener("change", applyAdvancedFilters);
   });
 
+  loadMarketIndices();
+  loadMarketAi();
   loadAiAnalysis();
 
   fetch("stocks_dashboard.json?t=" + Date.now())

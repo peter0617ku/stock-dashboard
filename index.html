@@ -7,12 +7,44 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261225-2">
+    <link rel="stylesheet" href="style.css?v=20261227-1">
 </head>
 <body>
 <div class="container">
     <h1>📈 Stock Dashboard</h1>
     <div id="summaryBar" class="summaryBar">Loading...</div>
+
+    <section id="marketSection" class="market-section" hidden>
+        <div id="marketIndices" class="market-indices" hidden>
+            <div id="usMarketRow" class="market-row us-market-row"></div>
+            <div id="taiexMarketRow" class="market-row taiex-market-row"></div>
+            <p id="marketTechSummary" class="market-tech-summary" hidden></p>
+        </div>
+        <p id="marketUnavailable" class="market-note" hidden>今日大盤指數資料尚未產生或格式無效，已略過大盤指數區塊，其餘股票分析與表格不受影響。</p>
+        <p id="marketAiUnavailable" class="market-note" hidden>今日大盤 AI 分析尚未產生或格式無效，已顯示大盤技術指標。</p>
+
+        <section id="marketAiSection" class="market-ai-panel accordion-stack" hidden>
+            <details id="marketAiPanel" class="accordion-panel" open>
+                <summary class="accordion-summary">
+                    <span id="marketAiTitle" class="accordion-title">🌎 大盤 AI 分析</span>
+                    <span class="accordion-arrow" aria-hidden="true">▶</span>
+                </summary>
+                <div class="accordion-body">
+                    <p id="marketAiGeneratedAt" class="ai-updated"></p>
+                    <div id="marketAiRegimeRow" class="market-regime-row" hidden>
+                        <span id="marketAiRegime" class="market-regime-badge"></span>
+                    </div>
+                    <p id="marketAiSummary" class="ai-summary"></p>
+                    <div id="marketAiTechnical" class="market-ai-block"></div>
+                    <div id="marketAiFundamental" class="market-ai-block market-fundamental-block"></div>
+                    <div id="marketAiLeftSide" class="market-ai-block"></div>
+                    <div id="marketAiRisks" class="market-ai-block market-risks-block"></div>
+                    <div id="marketAiSources" class="market-ai-block market-sources-block"></div>
+                    <p id="marketAiDisclaimer" class="ai-disclaimer"></p>
+                </div>
+            </details>
+        </section>
+    </section>
 
     <section id="aiAnalysisSection" class="ai-panel accordion-stack" hidden>
         <details id="aiPicksPanel" class="accordion-panel">
@@ -158,6 +190,6 @@
     </div>
     <table id="stockTable" class="display nowrap" style="width:100%"></table>
 </div>
-<script src="app.js?v=20261225-2"></script>
+<script src="app.js?v=20261227-1"></script>
 </body>
 </html>

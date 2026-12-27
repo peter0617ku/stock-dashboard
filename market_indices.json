@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T08:52:19+08:00",
+  "taiwan_trade_date": "2026-12-24",
+  "us_trade_date": "2026-12-24",
+  "indices": {
+    "dji": {
+      "id": "dji",
+      "name": "道瓊工業指數",
+      "market": "US",
+      "symbol": "^DJI",
+      "source": "Yahoo Finance Chart API (^DJI)",
+      "source_type": "yahoo",
+      "fallback_used": false,
+      "cache_used": false,
+      "data_fetched_at": "2026-12-27T08:52:12+08:00",
+      "trade_date": "2026-12-24",
+      "close": 50539.15,
+      "change": 432.69,
+      "change_pct": 0.86,
+      "open": 50234.93,
+      "high": 50554.51,
+      "low": 50223.47,
+      "prev_close": 50106.46,
+      "prev_date": "2026-12-23",
+      "ma": {
+        "20": 49932.53,
+        "60": 51032.6,
+        "120": 51860.1,
+        "240": 50580.73
+      },
+      "ma_deviation_pct": {
+        "20": 1.21,
+        "60": -0.97,
+        "120": -2.55,
+        "240": -0.08
+      },
+      "above_ma": {
+        "20": true,
+        "60": false,
+        "120": false,
+        "240": false
+      },
+      "swing_stats": {
+        "6m": {
+          "window_bars": 120,
+          "close_high": {
+            "date": "2026-08-05",
+            "value": 54349.12
+          },
+          "close_low": {
+            "date": "2026-12-15",
+            "value": 47713.51
+          },
+          "intraday_high": {
+            "date": "2026-08-05",
+            "value": 54744.33
+          },
+          "intraday_low": {
+            "date": "2026-12-16",
+            "value": 47513.97
+          },
+          "amplitude_close_pct": 13.91,
+          "position_pct": 42.58,
+          "days_since_close_high": 99
+        },
+        "1y": {
+          "window_bars": 252,
+          "close_high": {
+            "date": "2026-08-05",
+            "value": 54349.12
+          },
+          "close_low": {
+            "date": "2026-03-27",
+            "value": 45166.64
+          },
+          "intraday_high": {
+            "date": "2026-08-05",
+            "value": 54744.33
+          },
+          "intraday_low": {
+            "date": "2026-03-30",
+            "value": 45057.28
+          },
+          "amplitude_close_pct": 20.33,
+          "position_pct": 58.51,
+          "days_since_close_high": 99
+        }
+      },
+      "drawdown_from_high_pct": {
+        "6m": -7.01,
+        "1y": -7.01
+      },
+      "rebound_from_low_pct": {
+        "6m": 5.92,
+        "1y": 11.89
+      },
+      "range_position_pct": {
+        "6m": 42.58,
+        "1y": 58.51
+      },
+      "consolidation": {
+        "days_within_ma20_band": {
+          "3pct": 6,
+          "5pct": 23
+        },
+        "recent_20d": {
+          "high": 51257.32,
+          "low": 47713.51,
+          "amplitude_pct": 7.43,
+          "position_pct": 79.73,
+          "days": 20
+        },
+        "recent_10d": {
+          "high": 50539.15,
+          "low": 47713.51,
+          "amplitude_pct": 5.92,
+          "position_pct": 100.0,
+          "days": 10
+        },
+        "days_since_60d_high": 35
+      }
+    },
+    "ixic": {
+      "id": "ixic",
+      "name": "那斯達克指數",
+      "market": "US",
+      "symbol": "^IXIC",
+      "source": "Yahoo Finance Chart API (^IXIC)",
+      "source_type": "yahoo",
+      "fallback_used": false,
+      "cache_used": false,
+      "data_fetched_at": "2026-12-27T08:52:13+08:00",
+      "trade_date": "2026-12-24",
+      "close": 25187.15,
+      "change": 158.19,
+      "change_pct": 0.63,
+      "open": 25111.05,
+      "high": 25258.41,
+      "low": 25108.72,
+      "prev_close": 25028.96,
+      "prev_date": "2026-12-23",
+      "ma": {
+        "20": 24252.34,
+        "60": 25254.18,
+        "120": 25722.47,
+        "240": 24941.7
+      },
+      "ma_deviation_pct": {
+        "20": 3.85,
+        "60": -0.27,
+        "120": -2.08,
+        "240": 0.98
+      },
+      "above_ma": {
+        "20": true,
+        "60": false,
+        "120": false,
+        "240": true
+      },
+      "swing_stats": {
+        "6m": {
+          "window_bars": 120,
+          "close_high": {
+            "date": "2026-10-06",
+            "value": 27599.79
+          },
+          "close_low": {
+            "date": "2026-11-20",
+            "value": 22617.73
+          },
+          "intraday_high": {
+            "date": "2026-10-06",
+            "value": 27722.75
+          },
+          "intraday_low": {
+            "date": "2026-11-20",
+            "value": 22513.01
+          },
+          "amplitude_close_pct": 22.03,
+          "position_pct": 51.57,
+          "days_since_close_high": 56
+        },
+        "1y": {
+          "window_bars": 252,
+          "close_high": {
+            "date": "2026-10-06",
+            "value": 27599.79
+          },
+          "close_low": {
+            "date": "2026-03-30",
+            "value": 20794.64
+          },
+          "intraday_high": {
+            "date": "2026-10-06",
+            "value": 27722.75
+          },
+          "intraday_low": {
+            "date": "2026-03-30",
+            "value": 20690.25
+          },
+          "amplitude_close_pct": 32.73,
+          "position_pct": 64.55,
+          "days_since_close_high": 56
+        }
+      },
+      "drawdown_from_high_pct": {
+        "6m": -8.74,
+        "1y": -8.74
+      },
+      "rebound_from_low_pct": {
+        "6m": 11.36,
+        "1y": 21.12
+      },
+      "range_position_pct": {
+        "6m": 51.57,
+        "1y": 64.55
+      },
+      "consolidation": {
+        "days_within_ma20_band": {
+          "3pct": 0,
+          "5pct": 23
+        },
+        "recent_20d": {
+          "high": 25187.15,
+          "low": 23106.43,
+          "amplitude_pct": 9.0,
+          "position_pct": 100.0,
+          "days": 20
+        },
+        "recent_10d": {
+          "high": 25187.15,
+          "low": 23106.43,
+          "amplitude_pct": 9.0,
+          "position_pct": 100.0,
+          "days": 10
+        },
+        "days_since_60d_high": 56
+      }
+    },
+    "sox": {
+      "id": "sox",
+      "name": "費城半導體指數",
+      "market": "US",
+      "symbol": "^SOX",
+      "source": "Yahoo Finance Chart API (^SOX)",
+      "source_type": "yahoo",
+      "fallback_used": false,
+      "cache_used": false,
+      "data_fetched_at": "2026-12-27T08:52:13+08:00",
+      "trade_date": "2026-12-24",
+      "close": 9743.25,
+      "change": -88.02,
+      "change_pct": -0.9,
+      "open": 9789.19,
+      "high": 9875.96,
+      "low": 9678.94,
+      "prev_close": 9831.27,
+      "prev_date": "2026-12-23",
+      "ma": {
+        "20": 9472.51,
+        "60": 10429.49,
+        "120": 11191.05,
+        "240": 10566.49
+      },
+      "ma_deviation_pct": {
+        "20": 2.86,
+        "60": -6.58,
+        "120": -12.94,
+        "240": -7.79
+      },
+      "above_ma": {
+        "20": true,
+        "60": false,
+        "120": false,
+        "240": false
+      },
+      "swing_stats": {
+        "6m": {
+          "window_bars": 120,
+          "close_high": {
+            "date": "2026-10-06",
+            "value": 13217.82
+          },
+          "close_low": {
+            "date": "2026-11-20",
+            "value": 8408.59
+          },
+          "intraday_high": {
+            "date": "2026-10-06",
+            "value": 13349.96
+          },
+          "intraday_low": {
+            "date": "2026-11-25",
+            "value": 8129.24
+          },
+          "amplitude_close_pct": 57.19,
+          "position_pct": 27.75,
+          "days_since_close_high": 56
+        },
+        "1y": {
+          "window_bars": 252,
+          "close_high": {
+            "date": "2026-06-22",
+            "value": 14634.72
+          },
+          "close_low": {
+            "date": "2025-12-31",
+            "value": 7083.13
+          },
+          "intraday_high": {
+            "date": "2026-06-22",
+            "value": 14655.29
+          },
+          "intraday_low": {
+            "date": "2025-12-31",
+            "value": 7082.65
+          },
+          "amplitude_close_pct": 106.61,
+          "position_pct": 35.23,
+          "days_since_close_high": 130
+        }
+      },
+      "drawdown_from_high_pct": {
+        "6m": -26.29,
+        "1y": -33.42
+      },
+      "rebound_from_low_pct": {
+        "6m": 15.87,
+        "1y": 37.56
+      },
+      "range_position_pct": {
+        "6m": 27.75,
+        "1y": 35.23
+      },
+      "consolidation": {
+        "days_within_ma20_band": {
+          "3pct": 1,
+          "5pct": 3
+        },
+        "recent_20d": {
+          "high": 10194.41,
+          "low": 8794.95,
+          "amplitude_pct": 15.91,
+          "position_pct": 67.76,
+          "days": 20
+        },
+        "recent_10d": {
+          "high": 10194.41,
+          "low": 8840.19,
+          "amplitude_pct": 15.32,
+          "position_pct": 66.68,
+          "days": 10
+        },
+        "days_since_60d_high": 56
+      }
+    },
+    "taiex": {
+      "id": "taiex",
+      "name": "台灣加權指數",
+      "market": "TW",
+      "symbol": "IX0001",
+      "source": "富邦 Neo API (IX0001)",
+      "source_type": "fubon",
+      "fallback_used": false,
+      "cache_used": false,
+      "data_fetched_at": "2026-12-27T08:52:19+08:00",
+      "trade_date": "2026-12-24",
+      "close": 38040.02,
+      "change": 768.89,
+      "change_pct": 2.06,
+      "open": 37460.48,
+      "high": 38215.63,
+      "low": 37460.48,
+      "prev_close": 37271.13,
+      "prev_date": "2026-12-23",
+      "ma": {
+        "20": 38930.89,
+        "60": 42644.99,
+        "120": 43983.49,
+        "240": 40515.83
+      },
+      "ma_deviation_pct": {
+        "20": -2.29,
+        "60": -10.8,
+        "120": -13.51,
+        "240": -6.11
+      },
+      "above_ma": {
+        "20": false,
+        "60": false,
+        "120": false,
+        "240": false
+      },
+      "swing_stats": {
+        "6m": {
+          "window_bars": 120,
+          "close_high": {
+            "date": "2026-10-06",
+            "value": 49822.55
+          },
+          "close_low": {
+            "date": "2026-11-20",
+            "value": 36033.29
+          },
+          "intraday_high": {
+            "date": "2026-10-06",
+            "value": 49968.92
+          },
+          "intraday_low": {
+            "date": "2026-12-16",
+            "value": 34847.88
+          },
+          "amplitude_close_pct": 38.27,
+          "position_pct": 14.55,
+          "days_since_close_high": 54
+        },
+        "1y": {
+          "window_bars": 252,
+          "close_high": {
+            "date": "2026-10-06",
+            "value": 49822.55
+          },
+          "close_low": {
+            "date": "2025-12-18",
+            "value": 27468.53
+          },
+          "intraday_high": {
+            "date": "2026-10-06",
+            "value": 49968.92
+          },
+          "intraday_low": {
+            "date": "2025-12-18",
+            "value": 27350.77
+          },
+          "amplitude_close_pct": 81.38,
+          "position_pct": 47.29,
+          "days_since_close_high": 54
+        }
+      },
+      "drawdown_from_high_pct": {
+        "6m": -23.65,
+        "1y": -23.65
+      },
+      "rebound_from_low_pct": {
+        "6m": 5.57,
+        "1y": 38.49
+      },
+      "range_position_pct": {
+        "6m": 14.55,
+        "1y": 47.29
+      },
+      "consolidation": {
+        "days_within_ma20_band": {
+          "3pct": 1,
+          "5pct": 6
+        },
+        "recent_20d": {
+          "high": 42043.09,
+          "low": 36102.06,
+          "amplitude_pct": 16.46,
+          "position_pct": 32.62,
+          "days": 20
+        },
+        "recent_10d": {
+          "high": 39520.69,
+          "low": 36102.06,
+          "amplitude_pct": 9.47,
+          "position_pct": 56.69,
+          "days": 10
+        },
+        "days_since_60d_high": 54
+      }
+    }
+  }
+}
