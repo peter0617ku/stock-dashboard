@@ -740,64 +740,68 @@ function buildMarketIndexCard(key, entry, isTaiex) {
     sourceParts.join("｜")
   ));
 
-  const metrics = createEl("div", "index-metrics");
-  const prevDate = isNonEmptyString(entry.prev_date) ? `（${entry.prev_date.trim()}）` : "";
-  metrics.appendChild(createEl(
-    "div", "index-consolidation",
-    `開盤 ${formatMarketValue(entry.open)}｜最高 ${formatMarketValue(entry.high)}｜最低 ${formatMarketValue(entry.low)}｜前收 ${formatMarketValue(entry.prev_close)}${prevDate}`
-  ));
+  // 美股卡只保留名稱、收盤、漲跌點數／幅度、交易日與來源；
+  // 台股加權卡保留完整技術指標與區間統計。
+  if (isTaiex) {
+    const metrics = createEl("div", "index-metrics");
+    const prevDate = isNonEmptyString(entry.prev_date) ? `（${entry.prev_date.trim()}）` : "";
+    metrics.appendChild(createEl(
+      "div", "index-consolidation",
+      `開盤 ${formatMarketValue(entry.open)}｜最高 ${formatMarketValue(entry.high)}｜最低 ${formatMarketValue(entry.low)}｜前收 ${formatMarketValue(entry.prev_close)}${prevDate}`
+    ));
 
-  const maGrid = createEl("div", "index-ma-grid");
-  const maData = entry.ma && typeof entry.ma === "object" ? entry.ma : {};
-  const maDevData = entry.ma_deviation_pct && typeof entry.ma_deviation_pct === "object"
-    ? entry.ma_deviation_pct : {};
-  const aboveMa = entry.above_ma && typeof entry.above_ma === "object" ? entry.above_ma : {};
-  MARKET_MA_PERIODS.forEach(period => {
-    const above = aboveMa[period] === true;
-    const below = aboveMa[period] === false;
-    const chip = createEl("div", `index-ma-chip${above ? " above" : below ? " below" : ""}`);
-    const periodLabel = period === "60" ? "MA60（季線）"
-      : period === "120" ? "MA120（半年線）"
-      : period === "240" ? "MA240（年線）"
-      : `MA${period}`;
-    chip.appendChild(createEl("span", "index-ma-label", periodLabel));
-    chip.appendChild(createEl("span", "index-ma-value", formatMarketValue(maData[period])));
-    const dev = numeric(maDevData[period]);
-    const devClass = dev === null ? "" : dev > 0 ? " up" : dev < 0 ? " down" : "";
-    chip.appendChild(createEl("span", `index-ma-dev${devClass}`, formatMarketPercent(dev)));
-    maGrid.appendChild(chip);
-  });
-  metrics.appendChild(maGrid);
+    const maGrid = createEl("div", "index-ma-grid");
+    const maData = entry.ma && typeof entry.ma === "object" ? entry.ma : {};
+    const maDevData = entry.ma_deviation_pct && typeof entry.ma_deviation_pct === "object"
+      ? entry.ma_deviation_pct : {};
+    const aboveMa = entry.above_ma && typeof entry.above_ma === "object" ? entry.above_ma : {};
+    MARKET_MA_PERIODS.forEach(period => {
+      const above = aboveMa[period] === true;
+      const below = aboveMa[period] === false;
+      const chip = createEl("div", `index-ma-chip${above ? " above" : below ? " below" : ""}`);
+      const periodLabel = period === "60" ? "MA60（季線）"
+        : period === "120" ? "MA120（半年線）"
+        : period === "240" ? "MA240（年線）"
+        : `MA${period}`;
+      chip.appendChild(createEl("span", "index-ma-label", periodLabel));
+      chip.appendChild(createEl("span", "index-ma-value", formatMarketValue(maData[period])));
+      const dev = numeric(maDevData[period]);
+      const devClass = dev === null ? "" : dev > 0 ? " up" : dev < 0 ? " down" : "";
+      chip.appendChild(createEl("span", `index-ma-dev${devClass}`, formatMarketPercent(dev)));
+      maGrid.appendChild(chip);
+    });
+    metrics.appendChild(maGrid);
 
-  const rangeGrid = createEl("div", "index-range-grid");
-  appendMarketRangeBox(rangeGrid, "近 6 個月（120 日）", entry, "6m");
-  appendMarketRangeBox(rangeGrid, "近 1 年（252 日）", entry, "1y");
-  metrics.appendChild(rangeGrid);
+    const rangeGrid = createEl("div", "index-range-grid");
+    appendMarketRangeBox(rangeGrid, "近 6 個月（120 日）", entry, "6m");
+    appendMarketRangeBox(rangeGrid, "近 1 年（252 日）", entry, "1y");
+    metrics.appendChild(rangeGrid);
 
-  const consolidation = entry.consolidation && typeof entry.consolidation === "object"
-    ? entry.consolidation : {};
-  const band = consolidation.days_within_ma20_band && typeof consolidation.days_within_ma20_band === "object"
-    ? consolidation.days_within_ma20_band : {};
-  const recent20 = consolidation.recent_20d && typeof consolidation.recent_20d === "object"
-    ? consolidation.recent_20d : {};
-  const recent10 = consolidation.recent_10d && typeof consolidation.recent_10d === "object"
-    ? consolidation.recent_10d : {};
-  const consolidationEl = createEl("div", "index-consolidation");
-  consolidationEl.appendChild(createEl(
-    "div", "index-range-line",
-    `連續收盤於 MA20 ±5% 內：${formatMarketDays(band["5pct"])} 日｜±3% 內：${formatMarketDays(band["3pct"])} 日｜距近 60 日高點：${formatMarketDays(consolidation.days_since_60d_high)} 日`
-  ));
-  consolidationEl.appendChild(createEl(
-    "div", "index-range-line",
-    `近 20 日區間 ${formatMarketValue(recent20.low)}～${formatMarketValue(recent20.high)}（振幅 ${formatMarketPercent(recent20.amplitude_pct, false)}，位置 ${formatMarketPercent(recent20.position_pct, false)}）`
-  ));
-  consolidationEl.appendChild(createEl(
-    "div", "index-range-line",
-    `近 10 日區間 ${formatMarketValue(recent10.low)}～${formatMarketValue(recent10.high)}（振幅 ${formatMarketPercent(recent10.amplitude_pct, false)}，位置 ${formatMarketPercent(recent10.position_pct, false)}）`
-  ));
-  metrics.appendChild(consolidationEl);
+    const consolidation = entry.consolidation && typeof entry.consolidation === "object"
+      ? entry.consolidation : {};
+    const band = consolidation.days_within_ma20_band && typeof consolidation.days_within_ma20_band === "object"
+      ? consolidation.days_within_ma20_band : {};
+    const recent20 = consolidation.recent_20d && typeof consolidation.recent_20d === "object"
+      ? consolidation.recent_20d : {};
+    const recent10 = consolidation.recent_10d && typeof consolidation.recent_10d === "object"
+      ? consolidation.recent_10d : {};
+    const consolidationEl = createEl("div", "index-consolidation");
+    consolidationEl.appendChild(createEl(
+      "div", "index-range-line",
+      `連續收盤於 MA20 ±5% 內：${formatMarketDays(band["5pct"])} 日｜±3% 內：${formatMarketDays(band["3pct"])} 日｜距近 60 日高點：${formatMarketDays(consolidation.days_since_60d_high)} 日`
+    ));
+    consolidationEl.appendChild(createEl(
+      "div", "index-range-line",
+      `近 20 日區間 ${formatMarketValue(recent20.low)}～${formatMarketValue(recent20.high)}（振幅 ${formatMarketPercent(recent20.amplitude_pct, false)}，位置 ${formatMarketPercent(recent20.position_pct, false)}）`
+    ));
+    consolidationEl.appendChild(createEl(
+      "div", "index-range-line",
+      `近 10 日區間 ${formatMarketValue(recent10.low)}～${formatMarketValue(recent10.high)}（振幅 ${formatMarketPercent(recent10.amplitude_pct, false)}，位置 ${formatMarketPercent(recent10.position_pct, false)}）`
+    ));
+    metrics.appendChild(consolidationEl);
 
-  card.appendChild(metrics);
+    card.appendChild(metrics);
+  }
   return card;
 }
 
@@ -817,6 +821,20 @@ function renderMarketIndices(data) {
   );
   taiexRow.replaceChildren(buildMarketIndexCard("taiex", indices.taiex, true));
 
+  const preview = document.getElementById("marketOverviewPreview");
+  if (preview) {
+    const taiex = indices.taiex;
+    const taiexChangePct = numeric(taiex.change_pct);
+    const previewChange = numeric(taiex.change);
+    const previewDirectionValue = previewChange !== null ? previewChange : taiexChangePct;
+    const previewDirection = previewDirectionValue === null ? "flat"
+      : previewDirectionValue > 0 ? "up" : previewDirectionValue < 0 ? "down" : "flat";
+    const previewArrow = previewDirection === "up" ? "▲" : previewDirection === "down" ? "▼" : "—";
+    preview.className = `market-overview-preview ${previewDirection}`;
+    preview.textContent = `台股 ${formatMarketValue(taiex.close)} ${previewArrow} ${formatMarketPercent(taiexChangePct)}`;
+    preview.hidden = false;
+  }
+
   if (techSummary) {
     const taiwanDate = isNonEmptyString(data.taiwan_trade_date)
       ? data.taiwan_trade_date.trim() : indices.taiex.trade_date.trim();
@@ -833,11 +851,17 @@ function hideMarketIndices() {
   const usRow = document.getElementById("usMarketRow");
   const taiexRow = document.getElementById("taiexMarketRow");
   const techSummary = document.getElementById("marketTechSummary");
+  const preview = document.getElementById("marketOverviewPreview");
   if (usRow) usRow.replaceChildren();
   if (taiexRow) taiexRow.replaceChildren();
   if (techSummary) {
     techSummary.textContent = "";
     techSummary.hidden = true;
+  }
+  if (preview) {
+    preview.textContent = "";
+    preview.className = "market-overview-preview";
+    preview.hidden = true;
   }
   updateMarketSectionVisibility();
 }
@@ -1084,6 +1108,15 @@ function loadMarketAi() {
       hideMarketAi();
     });
 }
+
+(function initMarketOverviewAccordion() {
+  const overviewPanel = document.getElementById("marketOverviewPanel");
+  const overviewHint = document.getElementById("marketOverviewHint");
+  if (!overviewPanel || !overviewHint) return;
+  overviewPanel.addEventListener("toggle", () => {
+    overviewHint.textContent = overviewPanel.open ? "（點擊收合）" : "（點擊展開）";
+  });
+})();
 
 function initDashboard(data) {
   allStockData = data;

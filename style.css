@@ -278,6 +278,18 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
 .ai-warning-severe .ai-warning-view-btn:hover { background: #b62324; }
 /* ── Market indices & market AI section ─────────────────────────── */
 .market-section { margin-bottom: 12px; overflow-wrap: anywhere; }
+.market-overview-panel { margin-bottom: 0; }
+.market-overview-summary { flex-wrap: wrap; }
+.market-overview-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.market-overview-hint { color: #9da7b3; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.market-overview-summary-right { display: flex; align-items: center; gap: 10px; margin-left: auto; min-width: 0; }
+.market-overview-preview { color: #c9d1d9; font-size: 13px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+.market-overview-preview.up { color: #7ee787; }
+.market-overview-preview.down { color: #ff7b72; }
+.market-overview-preview.flat { color: #9da7b3; }
+.market-overview-body { display: flex; flex-direction: column; gap: 10px; }
+.market-overview-body .market-indices { margin-bottom: 0; }
+.market-overview-body .market-note { margin-bottom: 0; }
 .market-indices { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
 .market-row { min-width: 0; }
 .us-market-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -439,6 +451,9 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
     h2 { font-size: 20px; }
     .accordion-summary { min-height: 48px; padding: 12px 14px; font-size: 14px; gap: 8px; }
     .accordion-body { padding: 12px 14px 14px; }
+    .market-overview-summary { align-items: flex-start; }
+    .market-overview-summary-right { width: 100%; margin-left: 0; justify-content: space-between; }
+    .market-overview-preview { white-space: normal; }
     .filter-body .filter-heading p { margin-top: 0; }
     .filter-grid { grid-template-columns: 1fr; }
     .ai-picks, .ai-warning-cards { grid-template-columns: 1fr; }
