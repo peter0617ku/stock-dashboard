@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "generated_at": "2026-12-27T17:01:07+08:00",
+  "schema_version": 2,
+  "generated_at": "2026-12-27T22:44:01+08:00",
   "taiwan_trade_date": "2026-12-24",
   "us_trade_date": "2026-12-24",
   "indices": {
@@ -13,7 +13,7 @@
       "source_type": "yahoo",
       "fallback_used": false,
       "cache_used": false,
-      "data_fetched_at": "2026-12-27T17:01:01+08:00",
+      "data_fetched_at": "2026-12-27T22:43:54+08:00",
       "trade_date": "2026-12-24",
       "close": 50539.15,
       "change": 432.69,
@@ -130,7 +130,7 @@
       "source_type": "yahoo",
       "fallback_used": false,
       "cache_used": false,
-      "data_fetched_at": "2026-12-27T17:01:02+08:00",
+      "data_fetched_at": "2026-12-27T22:43:54+08:00",
       "trade_date": "2026-12-24",
       "close": 25187.15,
       "change": 158.19,
@@ -247,7 +247,7 @@
       "source_type": "yahoo",
       "fallback_used": false,
       "cache_used": false,
-      "data_fetched_at": "2026-12-27T17:01:02+08:00",
+      "data_fetched_at": "2026-12-27T22:43:55+08:00",
       "trade_date": "2026-12-24",
       "close": 9743.25,
       "change": -88.02,
@@ -359,12 +359,12 @@
       "id": "taiex",
       "name": "台灣加權指數",
       "market": "TW",
-      "symbol": "IX0001",
-      "source": "富邦 Neo API (IX0001)",
-      "source_type": "fubon",
-      "fallback_used": false,
+      "symbol": "^TWII",
+      "source": "Yahoo Finance Chart API (^TWII)",
+      "source_type": "yahoo",
+      "fallback_used": true,
       "cache_used": false,
-      "data_fetched_at": "2026-12-27T17:01:07+08:00",
+      "data_fetched_at": "2026-12-27T22:43:55+08:00",
       "trade_date": "2026-12-24",
       "close": 38040.02,
       "change": 768.89,
@@ -470,6 +470,662 @@
           "days": 10
         },
         "days_since_60d_high": 54
+      }
+    }
+  },
+  "margin_summary": {
+    "schema_version": 2,
+    "available": true,
+    "date": "2026-12-24",
+    "filter_mode": "rule_fallback",
+    "fubon_commonstock_used": false,
+    "sources": {
+      "twse": "https://openapi.twse.com.tw/v1/exchangeReport/MI_MARGN",
+      "tpex": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance",
+      "fubon": "snapshot/quotes (TSE/OTC, type=COMMONSTOCK)",
+      "twse_close_price_fallback": "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
+      "tpex_close_price_fallback": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+      "twse_maintenance": "https://www.twse.com.tw/rwd/zh/marginTrading/BFIJ3U?response=json",
+      "tpex_maintenance": "https://www.tpex.org.tw/www/zh-tw/dashboardOtc/margin?lang=zh-tw"
+    },
+    "twse": {
+      "available": true,
+      "filter_mode": "rule_fallback",
+      "today_balance": 5305158,
+      "prev_balance": 5295567,
+      "daily_change": 9591,
+      "daily_change_pct": 0.18,
+      "buy_lots": 111591,
+      "sell_lots": 98365,
+      "cash_repayment_lots": 3635,
+      "today_amount_bn": 6019.55,
+      "collateral_value_bn": 6019.55,
+      "daily_amount_change_bn": 12.51,
+      "buy_turnover_bn": 197.14,
+      "etf_balance": 3236966,
+      "etf_change": -30615,
+      "stock_count": 1061,
+      "etf_count": 260,
+      "priced_stock_count": 1053,
+      "price_coverage_pct": 99.25,
+      "price_source": "twse_openapi",
+      "loan_balance_est_bn": 3611.73,
+      "maintenance_ratio_est_pct": 166.67,
+      "warmup_days": 1,
+      "confidence": "warming_up",
+      "trend_5d": {
+        "window": 5,
+        "lookback_sessions": 0,
+        "history_days": 1,
+        "latest_date": "2026-12-24",
+        "baseline_date": "2026-12-24",
+        "change_lots": 0,
+        "change_pct": 0.0
+      },
+      "trend_20d": {
+        "window": 20,
+        "lookback_sessions": 0,
+        "history_days": 1,
+        "latest_date": "2026-12-24",
+        "baseline_date": "2026-12-24",
+        "change_lots": 0,
+        "change_pct": 0.0
+      }
+    },
+    "tpex": {
+      "available": true,
+      "filter_mode": "rule_fallback",
+      "today_balance": 1807727,
+      "prev_balance": 1804010,
+      "daily_change": 3717,
+      "daily_change_pct": 0.21,
+      "buy_lots": 40636,
+      "sell_lots": 35043,
+      "cash_repayment_lots": 1876,
+      "today_amount_bn": 1953.12,
+      "collateral_value_bn": 1953.12,
+      "daily_amount_change_bn": 4.5,
+      "buy_turnover_bn": 68.52,
+      "etf_balance": 110764,
+      "etf_change": 94,
+      "stock_count": 814,
+      "etf_count": 117,
+      "priced_stock_count": 793,
+      "price_coverage_pct": 97.42,
+      "price_source": "tpex_openapi",
+      "loan_balance_est_bn": 1171.87,
+      "maintenance_ratio_est_pct": 166.67,
+      "warmup_days": 1,
+      "confidence": "warming_up",
+      "trend_5d": {
+        "window": 5,
+        "lookback_sessions": 0,
+        "history_days": 1,
+        "latest_date": "2026-12-24",
+        "baseline_date": "2026-12-24",
+        "change_lots": 0,
+        "change_pct": 0.0
+      },
+      "trend_20d": {
+        "window": 20,
+        "lookback_sessions": 0,
+        "history_days": 1,
+        "latest_date": "2026-12-24",
+        "baseline_date": "2026-12-24",
+        "change_lots": 0,
+        "change_pct": 0.0
+      }
+    },
+    "total": {
+      "available": true,
+      "filter_mode": "rule_fallback",
+      "today_balance": 7112885,
+      "prev_balance": 7099577,
+      "daily_change": 13308,
+      "daily_change_pct": 0.19,
+      "buy_lots": 152227,
+      "sell_lots": 133408,
+      "cash_repayment_lots": 5511,
+      "today_amount_bn": 7972.67,
+      "collateral_value_bn": 7972.67,
+      "daily_amount_change_bn": 17.01,
+      "buy_turnover_bn": 265.66,
+      "etf_balance": 3347730,
+      "etf_change": -30521,
+      "stock_count": 1875,
+      "etf_count": 377,
+      "priced_stock_count": 1846,
+      "price_coverage_pct": 98.45,
+      "price_source": "public_openapi",
+      "loan_balance_est_bn": 4783.6,
+      "maintenance_ratio_est_pct": 166.67,
+      "warmup_days": 1,
+      "confidence": "warming_up",
+      "trend_5d": {
+        "window": 5,
+        "lookback_sessions": 0,
+        "history_days": 1,
+        "latest_date": "2026-12-24",
+        "baseline_date": "2026-12-24",
+        "change_lots": 0,
+        "change_pct": 0.0
+      },
+      "trend_20d": {
+        "window": 20,
+        "lookback_sessions": 0,
+        "history_days": 1,
+        "latest_date": "2026-12-24",
+        "baseline_date": "2026-12-24",
+        "change_lots": 0,
+        "change_pct": 0.0
+      }
+    },
+    "errors": [
+      "富邦 COMMONSTOCK 輔助失敗（改用公開收盤價備援與代號規則）：No module named 'fubon_neo'"
+    ],
+    "history_file": "/data/data/com.termux/files/home/github/actions_exercise/output/margin_history.json",
+    "estimation": {
+      "method": "rolling_cost_estimate",
+      "financing_ratio_assumed": 0.6,
+      "note": "排除 ETF/TDR/特別股之純個股維持率估算；融資成數假設 60%，首日以收盤擔保品市值×融資成數建立成本基礎，非官方統計。",
+      "warmup_days": 1,
+      "confidence": "warming_up"
+    },
+    "maintenance": {
+      "available": true,
+      "date": "2026-12-24",
+      "stale": false,
+      "definition": "official_exchange_keep_rate",
+      "thresholds": {
+        "below_140_pct": 140.0,
+        "below_130_pct": 130.0,
+        "below_120_pct": 120.0,
+        "rapid_drop_1d_pp": 3.0,
+        "rapid_drop_5d_pp": 5.0
+      },
+      "twse": {
+        "available": true,
+        "date": "2026-12-24",
+        "stale": false,
+        "keep_rate": 166.62,
+        "change_1d_pp": 2.74,
+        "change_5d_pp": -6.17,
+        "consecutive_down_days": 0,
+        "warnings": {
+          "below_140": false,
+          "below_130": false,
+          "below_120": false,
+          "rapid_drop_1d": false,
+          "rapid_drop_5d": true
+        },
+        "call_metrics": {
+          "below_threshold_acc_num": 229,
+          "call_acc_num": 18,
+          "call_amt_twd": 10743000,
+          "dispose_acc_num": 11,
+          "dispose_amt_twd": 14073250
+        },
+        "history": [
+          {
+            "date": "2026-09-29",
+            "keep_rate": 192.45
+          },
+          {
+            "date": "2026-09-30",
+            "keep_rate": 194.5
+          },
+          {
+            "date": "2026-10-01",
+            "keep_rate": 195.28
+          },
+          {
+            "date": "2026-10-02",
+            "keep_rate": 197.57
+          },
+          {
+            "date": "2026-10-05",
+            "keep_rate": 200.51
+          },
+          {
+            "date": "2026-10-06",
+            "keep_rate": 198.49
+          },
+          {
+            "date": "2026-10-07",
+            "keep_rate": 198.46
+          },
+          {
+            "date": "2026-10-08",
+            "keep_rate": 196.69
+          },
+          {
+            "date": "2026-10-12",
+            "keep_rate": 195.87
+          },
+          {
+            "date": "2026-10-13",
+            "keep_rate": 189.95
+          },
+          {
+            "date": "2026-10-14",
+            "keep_rate": 192.32
+          },
+          {
+            "date": "2026-10-15",
+            "keep_rate": 183.04
+          },
+          {
+            "date": "2026-10-16",
+            "keep_rate": 184.6
+          },
+          {
+            "date": "2026-10-19",
+            "keep_rate": 182.63
+          },
+          {
+            "date": "2026-10-20",
+            "keep_rate": 180.37
+          },
+          {
+            "date": "2026-10-21",
+            "keep_rate": 183.91
+          },
+          {
+            "date": "2026-10-22",
+            "keep_rate": 178.22
+          },
+          {
+            "date": "2026-10-27",
+            "keep_rate": 177.52
+          },
+          {
+            "date": "2026-10-28",
+            "keep_rate": 184.35
+          },
+          {
+            "date": "2026-10-29",
+            "keep_rate": 180.21
+          },
+          {
+            "date": "2026-10-30",
+            "keep_rate": 173.46
+          },
+          {
+            "date": "2026-11-02",
+            "keep_rate": 173.62
+          },
+          {
+            "date": "2026-11-03",
+            "keep_rate": 165.53
+          },
+          {
+            "date": "2026-11-04",
+            "keep_rate": 167.42
+          },
+          {
+            "date": "2026-11-05",
+            "keep_rate": 159.77
+          },
+          {
+            "date": "2026-11-06",
+            "keep_rate": 158.05
+          },
+          {
+            "date": "2026-11-09",
+            "keep_rate": 168.44
+          },
+          {
+            "date": "2026-11-10",
+            "keep_rate": 173.95
+          },
+          {
+            "date": "2026-11-11",
+            "keep_rate": 179.76
+          },
+          {
+            "date": "2026-11-12",
+            "keep_rate": 173.99
+          },
+          {
+            "date": "2026-11-13",
+            "keep_rate": 177.48
+          },
+          {
+            "date": "2026-11-16",
+            "keep_rate": 165.98
+          },
+          {
+            "date": "2026-11-17",
+            "keep_rate": 161.25
+          },
+          {
+            "date": "2026-11-18",
+            "keep_rate": 163.16
+          },
+          {
+            "date": "2026-11-19",
+            "keep_rate": 156.18
+          },
+          {
+            "date": "2026-11-20",
+            "keep_rate": 151.78
+          },
+          {
+            "date": "2026-11-23",
+            "keep_rate": 159.42
+          },
+          {
+            "date": "2026-11-24",
+            "keep_rate": 172.39
+          },
+          {
+            "date": "2026-11-25",
+            "keep_rate": 161.96
+          },
+          {
+            "date": "2026-11-26",
+            "keep_rate": 170.07
+          },
+          {
+            "date": "2026-11-27",
+            "keep_rate": 168.71
+          },
+          {
+            "date": "2026-11-30",
+            "keep_rate": 178.33
+          },
+          {
+            "date": "2026-12-01",
+            "keep_rate": 184.81
+          },
+          {
+            "date": "2026-12-02",
+            "keep_rate": 180.56
+          },
+          {
+            "date": "2026-12-03",
+            "keep_rate": 187.64
+          },
+          {
+            "date": "2026-12-04",
+            "keep_rate": 181.64
+          },
+          {
+            "date": "2026-12-07",
+            "keep_rate": 171.21
+          },
+          {
+            "date": "2026-12-08",
+            "keep_rate": 172.8
+          },
+          {
+            "date": "2026-12-09",
+            "keep_rate": 170.87
+          },
+          {
+            "date": "2026-12-10",
+            "keep_rate": 173.76
+          },
+          {
+            "date": "2026-12-11",
+            "keep_rate": 162.76
+          },
+          {
+            "date": "2026-12-14",
+            "keep_rate": 161.67
+          },
+          {
+            "date": "2026-12-15",
+            "keep_rate": 158.96
+          },
+          {
+            "date": "2026-12-16",
+            "keep_rate": 165.0
+          },
+          {
+            "date": "2026-12-17",
+            "keep_rate": 172.79
+          },
+          {
+            "date": "2026-12-18",
+            "keep_rate": 170.9
+          },
+          {
+            "date": "2026-12-21",
+            "keep_rate": 174.29
+          },
+          {
+            "date": "2026-12-22",
+            "keep_rate": 171.3
+          },
+          {
+            "date": "2026-12-23",
+            "keep_rate": 163.88
+          },
+          {
+            "date": "2026-12-24",
+            "keep_rate": 166.62
+          }
+        ],
+        "history_source": "https://www.twse.com.tw/rwd/zh/marginTrading/BFIJ3U_TREND?response=json&days=60",
+        "source": "https://www.twse.com.tw/rwd/zh/marginTrading/BFIJ3U?response=json",
+        "error": null,
+        "errors": []
+      },
+      "tpex": {
+        "available": true,
+        "date": "2026-12-24",
+        "stale": false,
+        "keep_rate": 165.75,
+        "change_1d_pp": 2.56,
+        "change_5d_pp": -5.66,
+        "consecutive_down_days": 0,
+        "warnings": {
+          "below_140": false,
+          "below_130": false,
+          "below_120": false,
+          "rapid_drop_1d": false,
+          "rapid_drop_5d": true
+        },
+        "call_metrics": {
+          "below_threshold_acc_num": null,
+          "call_acc_num": 7871,
+          "call_amt_twd": 0,
+          "dispose_acc_num": 8,
+          "dispose_amt_twd": 37850
+        },
+        "history": [
+          {
+            "date": "2026-10-27",
+            "keep_rate": 177.51
+          },
+          {
+            "date": "2026-10-28",
+            "keep_rate": 184.34
+          },
+          {
+            "date": "2026-10-29",
+            "keep_rate": 180.21
+          },
+          {
+            "date": "2026-10-30",
+            "keep_rate": 173.45
+          },
+          {
+            "date": "2026-11-02",
+            "keep_rate": 173.62
+          },
+          {
+            "date": "2026-11-03",
+            "keep_rate": 165.53
+          },
+          {
+            "date": "2026-11-04",
+            "keep_rate": 167.42
+          },
+          {
+            "date": "2026-11-05",
+            "keep_rate": 159.77
+          },
+          {
+            "date": "2026-11-06",
+            "keep_rate": 157.76
+          },
+          {
+            "date": "2026-11-09",
+            "keep_rate": 168.44
+          },
+          {
+            "date": "2026-11-10",
+            "keep_rate": 173.94
+          },
+          {
+            "date": "2026-11-11",
+            "keep_rate": 179.75
+          },
+          {
+            "date": "2026-11-12",
+            "keep_rate": 173.99
+          },
+          {
+            "date": "2026-11-13",
+            "keep_rate": 177.48
+          },
+          {
+            "date": "2026-11-16",
+            "keep_rate": 165.97
+          },
+          {
+            "date": "2026-11-17",
+            "keep_rate": 161.24
+          },
+          {
+            "date": "2026-11-18",
+            "keep_rate": 163.15
+          },
+          {
+            "date": "2026-11-19",
+            "keep_rate": 156.18
+          },
+          {
+            "date": "2026-11-20",
+            "keep_rate": 151.22
+          },
+          {
+            "date": "2026-11-23",
+            "keep_rate": 159.41
+          },
+          {
+            "date": "2026-11-24",
+            "keep_rate": 172.38
+          },
+          {
+            "date": "2026-11-25",
+            "keep_rate": 161.96
+          },
+          {
+            "date": "2026-11-26",
+            "keep_rate": 170.06
+          },
+          {
+            "date": "2026-11-27",
+            "keep_rate": 168.71
+          },
+          {
+            "date": "2026-11-30",
+            "keep_rate": 178.32
+          },
+          {
+            "date": "2026-12-01",
+            "keep_rate": 183.63
+          },
+          {
+            "date": "2026-12-02",
+            "keep_rate": 179.25
+          },
+          {
+            "date": "2026-12-03",
+            "keep_rate": 186.26
+          },
+          {
+            "date": "2026-12-04",
+            "keep_rate": 180.77
+          },
+          {
+            "date": "2026-12-07",
+            "keep_rate": 170.57
+          },
+          {
+            "date": "2026-12-08",
+            "keep_rate": 172.22
+          },
+          {
+            "date": "2026-12-09",
+            "keep_rate": 170.4
+          },
+          {
+            "date": "2026-12-10",
+            "keep_rate": 172.83
+          },
+          {
+            "date": "2026-12-11",
+            "keep_rate": 162.14
+          },
+          {
+            "date": "2026-12-14",
+            "keep_rate": 160.97
+          },
+          {
+            "date": "2026-12-15",
+            "keep_rate": 157.87
+          },
+          {
+            "date": "2026-12-16",
+            "keep_rate": 164.21
+          },
+          {
+            "date": "2026-12-17",
+            "keep_rate": 171.41
+          },
+          {
+            "date": "2026-12-18",
+            "keep_rate": 169.64
+          },
+          {
+            "date": "2026-12-21",
+            "keep_rate": 173.27
+          },
+          {
+            "date": "2026-12-22",
+            "keep_rate": 170.43
+          },
+          {
+            "date": "2026-12-23",
+            "keep_rate": 163.19
+          },
+          {
+            "date": "2026-12-24",
+            "keep_rate": 165.75
+          }
+        ],
+        "history_source": "https://www.tpex.org.tw/www/zh-tw/dashboardOtc/marginTrend?lang=zh-tw&days=60",
+        "source": "https://www.tpex.org.tw/www/zh-tw/dashboardOtc/margin?lang=zh-tw",
+        "error": null,
+        "errors": []
+      },
+      "warnings": {
+        "below_140": false,
+        "below_130": false,
+        "below_120": false,
+        "rapid_drop_1d": false,
+        "rapid_drop_5d": true
+      },
+      "errors": [],
+      "sources": {
+        "twse": "https://www.twse.com.tw/rwd/zh/marginTrading/BFIJ3U?response=json",
+        "twse_trend": "https://www.twse.com.tw/rwd/zh/marginTrading/BFIJ3U_TREND?response=json&days=60",
+        "tpex": "https://www.tpex.org.tw/www/zh-tw/dashboardOtc/margin?lang=zh-tw",
+        "tpex_trend": "https://www.tpex.org.tw/www/zh-tw/dashboardOtc/marginTrend?lang=zh-tw&days=60"
       }
     }
   }

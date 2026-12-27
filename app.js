@@ -648,6 +648,235 @@ function formatMarketDays(value) {
   return n === null ? "—" : String(Math.round(n));
 }
 
+const MARGIN_WARNING_DEFS = [
+  { key: "below_120", label: "維持率低於120%", level: "danger" },
+  { key: "below_130", label: "維持率低於130%", level: "danger" },
+  { key: "below_140", label: "維持率低於140%", level: "warn" },
+  { key: "rapid_drop_1d", label: "單日快跌警戒", level: "danger" },
+  { key: "rapid_drop_5d", label: "5日快跌警戒", level: "warn" }
+];
+
+const MARGIN_CONFIDENCE_LABELS = {
+  warming_up: "暖機中",
+  provisional: "初步估算",
+  mature: "較成熟估算"
+};
+
+function formatMarginLotsWan(value) {
+  const n = numeric(value);
+  if (n === null) return "—";
+  if (Math.abs(n) >= 10000) return `${formatMarketValue(n / 10000, 1)} 萬張`;
+  return `${formatMarketValue(n, 0)} 張`;
+}
+
+function formatMarginAmountYi(value, signed = false) {
+  const n = numeric(value);
+  if (n === null) return "—";
+  return signed ? formatMarketSigned(n, 1, " 億") : `${formatMarketValue(n, 1)} 億`;
+}
+
+function formatMarginPp(value) {
+  const n = numeric(value);
+  return n === null ? "—" : formatMarketSigned(n, 2, "pp");
+}
+
+function marginWarningBadges(margin, maintenance) {
+  const results = [];
+  const maint = maintenance && typeof maintenance === "object" ? maintenance : {};
+  const twseWarnings = maint.twse && typeof maint.twse === "object" && maint.twse.warnings
+    ? maint.twse.warnings : {};
+  const tpexWarnings = maint.tpex && typeof maint.tpex === "object" && maint.tpex.warnings
+    ? maint.tpex.warnings : {};
+  const combinedWarnings = maint.warnings && typeof maint.warnings === "object"
+    ? maint.warnings : {};
+  MARGIN_WARNING_DEFS.forEach(def => {
+    const twseHit = twseWarnings[def.key] === true;
+    const tpexHit = tpexWarnings[def.key] === true;
+    const combinedHit = combinedWarnings[def.key] === true
+      || maint[def.key] === true
+      || (margin && margin[def.key] === true);
+    if (!twseHit && !tpexHit && !combinedHit) return;
+    let suffix = "";
+    if (twseHit && !tpexHit) suffix = "（上市）";
+    else if (!twseHit && tpexHit) suffix = "（上櫃）";
+    results.push({ label: `${def.label}${suffix}`, level: def.level });
+  });
+  return results;
+}
+
+function marginCallMetricsSummary(maintenance) {
+  const maint = maintenance && typeof maintenance === "object" ? maintenance : {};
+  const parts = [];
+  for (const [key, label] of [["twse", "上市"], ["tpex", "上櫃"]]) {
+    const market = maint[key];
+    if (!market || typeof market !== "object") continue;
+    const metrics = market.call_metrics;
+    if (!metrics || typeof metrics !== "object") continue;
+    const call = numeric(metrics.call_acc_num);
+    const dispose = numeric(metrics.dispose_acc_num);
+    if (call === null && dispose === null) continue;
+    const callText = call === null ? "N/A" : `${formatMarketValue(call, 0)} 戶`;
+    const disposeText = dispose === null ? "N/A" : `${formatMarketValue(dispose, 0)} 戶`;
+    parts.push(`${label} 追繳 ${callText}／處分 ${disposeText}`);
+  }
+  return parts;
+}
+
+function buildMarginOfficialLine(label, market, fallbackRate, fallbackChange1d, fallbackChange5d) {
+  const rate = numeric(market && market.keep_rate) ?? numeric(fallbackRate);
+  if (rate === null) return null;
+  const change1d = numeric(market && market.change_1d_pp) ?? numeric(fallbackChange1d);
+  const change5d = numeric(market && market.change_5d_pp) ?? numeric(fallbackChange5d);
+  const line = createEl("div", "margin-official-line");
+  line.appendChild(createEl("span", "margin-official-market", label));
+  line.appendChild(createEl("strong", "margin-official-rate", `${formatMarketValue(rate, 2)}%`));
+  line.appendChild(createEl(
+    "span",
+    "margin-official-change",
+    `（1日 ${formatMarginPp(change1d)} / 5日 ${formatMarginPp(change5d)}）`
+  ));
+  return line;
+}
+
+function renderMarginWaterline(margin) {
+  const card = document.getElementById("marginWaterlineCard");
+  if (!card) return false;
+  card.replaceChildren();
+  if (!margin || typeof margin !== "object" || Array.isArray(margin)) {
+    card.hidden = true;
+    return false;
+  }
+
+  const maintenance = margin.maintenance && typeof margin.maintenance === "object"
+    ? margin.maintenance : {};
+  const twseMarket = maintenance.twse && typeof maintenance.twse === "object"
+    ? maintenance.twse : {};
+  const tpexMarket = maintenance.tpex && typeof maintenance.tpex === "object"
+    ? maintenance.tpex : {};
+  const total = margin.total && typeof margin.total === "object" ? margin.total : {};
+
+  const twseRate = numeric(twseMarket.keep_rate)
+    ?? numeric(maintenance.twse_all_keep_rate)
+    ?? numeric(margin.twse_all_keep_rate);
+  const tpexRate = numeric(tpexMarket.keep_rate)
+    ?? numeric(maintenance.tpex_keep_rate)
+    ?? numeric(margin.tpex_keep_rate);
+  const hasOfficial = twseRate !== null || tpexRate !== null;
+  const hasPureStock = margin.available !== false && numeric(total.today_balance) !== null;
+  if (!hasOfficial && !hasPureStock) {
+    card.hidden = true;
+    return false;
+  }
+
+  const header = createEl("div", "margin-waterline-head");
+  const heading = createEl("div", "margin-waterline-heading");
+  heading.appendChild(createEl("span", "margin-waterline-title", "💰 籌碼與融資水位"));
+  const dataDate = isNonEmptyString(margin.date) ? margin.date.trim()
+    : (isNonEmptyString(maintenance.date) ? maintenance.date.trim() : "");
+  if (dataDate) heading.appendChild(createEl("span", "margin-waterline-date", `資料日期 ${dataDate}`));
+  header.appendChild(heading);
+
+  const badges = createEl("div", "margin-badge-row");
+  if (hasOfficial) {
+    const alerts = marginWarningBadges(margin, maintenance);
+    if (alerts.length) {
+      alerts.forEach(item => badges.appendChild(
+        createEl("span", `margin-badge ${item.level}`, item.label)
+      ));
+    } else {
+      badges.appendChild(createEl("span", "margin-badge ok", "維持率正常"));
+    }
+    if (maintenance.stale === true || twseMarket.stale === true || tpexMarket.stale === true) {
+      badges.appendChild(createEl("span", "margin-badge warn", "非最新交易日"));
+    }
+  }
+  if (badges.childElementCount) header.appendChild(badges);
+  card.appendChild(header);
+
+  const grid = createEl("div", "margin-waterline-grid");
+  if (hasOfficial) {
+    const officialBlock = createEl("div", "margin-waterline-block");
+    officialBlock.appendChild(createEl("div", "margin-waterline-block-title", "官方融資維持率"));
+    const twseLine = buildMarginOfficialLine(
+      "上市", twseMarket, twseRate, maintenance.twse_change_1d_pp, maintenance.twse_change_5d_pp
+    );
+    const tpexLine = buildMarginOfficialLine(
+      "上櫃", tpexMarket, tpexRate, maintenance.tpex_change_1d_pp, maintenance.tpex_change_5d_pp
+    );
+    if (twseLine) officialBlock.appendChild(twseLine);
+    if (tpexLine) officialBlock.appendChild(tpexLine);
+    const callParts = marginCallMetricsSummary(maintenance);
+    if (callParts.length) {
+      officialBlock.appendChild(createEl(
+        "div", "margin-waterline-sub", `追繳／處分：${callParts.join("；")}`
+      ));
+    }
+    grid.appendChild(officialBlock);
+  }
+
+  if (hasPureStock) {
+    const pureBlock = createEl("div", "margin-waterline-block");
+    pureBlock.appendChild(createEl("div", "margin-waterline-block-title", "排除 ETF 純個股融資"));
+    const balance = numeric(total.today_balance);
+    const dailyChange = numeric(total.daily_change);
+    const dailyPct = numeric(total.daily_change_pct);
+    const pureLine = createEl("div", "margin-pure-line");
+    pureLine.appendChild(document.createTextNode("純個股融資 "));
+    pureLine.appendChild(createEl("strong", "", formatMarginLotsWan(balance)));
+    const changeClass = dailyChange === null ? "" : dailyChange > 0 ? " up" : dailyChange < 0 ? " down" : "";
+    pureLine.appendChild(createEl(
+      "span",
+      `margin-pure-change${changeClass}`,
+      `（${dailyChange === null ? "—" : formatMarketSigned(dailyChange, 0, " 張")} / ${formatMarketPercent(dailyPct)}）`
+    ));
+    pureBlock.appendChild(pureLine);
+
+    const amount = numeric(total.collateral_value_bn) ?? numeric(total.today_amount_bn);
+    const amountChange = numeric(total.daily_amount_change_bn);
+    if (amount !== null) {
+      const amountLine = createEl("div", "margin-pure-line margin-pure-amount");
+      amountLine.appendChild(document.createTextNode("擔保市值 "));
+      amountLine.appendChild(createEl("strong", "", formatMarginAmountYi(amount)));
+      if (amountChange !== null) {
+        const amountClass = amountChange > 0 ? " up" : amountChange < 0 ? " down" : "";
+        amountLine.appendChild(createEl(
+          "span", `margin-pure-change${amountClass}`, `（${formatMarginAmountYi(amountChange, true)}）`
+        ));
+      }
+      pureBlock.appendChild(amountLine);
+    }
+
+    const estRatio = numeric(total.maintenance_ratio_est_pct);
+    const confidence = isNonEmptyString(total.confidence)
+      ? total.confidence.trim()
+      : (isNonEmptyString(margin.estimation && margin.estimation.confidence)
+        ? margin.estimation.confidence.trim() : "");
+    const warmupDays = numeric(total.warmup_days)
+      ?? numeric(margin.estimation && margin.estimation.warmup_days);
+    if (estRatio !== null || confidence) {
+      const estimateParts = [];
+      if (estRatio !== null) estimateParts.push(`自算維持率 ${formatMarketValue(estRatio, 2)}%`);
+      if (confidence) {
+        const label = MARGIN_CONFIDENCE_LABELS[confidence] || confidence;
+        const warmupText = warmupDays !== null ? `暖機 ${formatMarketDays(warmupDays)} 日・` : "";
+        estimateParts.push(`${warmupText}${confidence}（${label}，非官方估算）`);
+      }
+      pureBlock.appendChild(createEl("div", "margin-waterline-sub", estimateParts.join(" ")));
+    }
+    grid.appendChild(pureBlock);
+  }
+  card.appendChild(grid);
+
+  const footnote = createEl(
+    "div",
+    "margin-waterline-footnote",
+    "現行整戶追繳門檻 120%（舊制參考 130%、預警 140%）；上市維持率為官方整戶合併口徑，純個股已排除 ETF／TDR 雜訊。"
+  );
+  card.appendChild(footnote);
+  card.hidden = false;
+  return true;
+}
+
 function isValidMarketIndexEntry(entry) {
   return Boolean(
     entry && typeof entry === "object" && !Array.isArray(entry)
@@ -820,6 +1049,7 @@ function renderMarketIndices(data) {
     ...MARKET_US_KEYS.map(key => buildMarketIndexCard(key, indices[key], false))
   );
   taiexRow.replaceChildren(buildMarketIndexCard("taiex", indices.taiex, true));
+  renderMarginWaterline(data.margin_summary);
 
   const preview = document.getElementById("marketOverviewPreview");
   if (preview) {
@@ -854,6 +1084,7 @@ function hideMarketIndices() {
   const preview = document.getElementById("marketOverviewPreview");
   if (usRow) usRow.replaceChildren();
   if (taiexRow) taiexRow.replaceChildren();
+  renderMarginWaterline(null);
   if (techSummary) {
     techSummary.textContent = "";
     techSummary.hidden = true;

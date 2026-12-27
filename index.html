@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261227-2">
+    <link rel="stylesheet" href="style.css?v=20261227-3">
 </head>
 <body>
 <div class="container">
@@ -30,6 +30,7 @@
                 <div id="marketIndices" class="market-indices" hidden>
                     <div id="usMarketRow" class="market-row us-market-row"></div>
                     <div id="taiexMarketRow" class="market-row taiex-market-row"></div>
+                    <div id="marginWaterlineCard" class="margin-waterline-card" hidden></div>
                     <p id="marketTechSummary" class="market-tech-summary" hidden></p>
                 </div>
                 <p id="marketUnavailable" class="market-note" hidden>今日大盤指數資料尚未產生或格式無效，已略過大盤指數區塊，其餘股票分析與表格不受影響。</p>
@@ -204,6 +205,6 @@
     </div>
     <table id="stockTable" class="display nowrap" style="width:100%"></table>
 </div>
-<script src="app.js?v=20261227-2"></script>
+<script src="app.js?v=20261227-3"></script>
 </body>
 </html>
