@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-27T22:44:01+08:00",
-  "taiwan_trade_date": "2026-12-24",
+  "generated_at": "2026-12-28T21:54:25+08:00",
+  "taiwan_trade_date": "2026-12-28",
   "us_trade_date": "2026-12-24",
   "indices": {
     "dji": {
@@ -13,7 +13,7 @@
       "source_type": "yahoo",
       "fallback_used": false,
       "cache_used": false,
-      "data_fetched_at": "2026-12-27T22:43:54+08:00",
+      "data_fetched_at": "2026-12-28T21:54:17+08:00",
       "trade_date": "2026-12-24",
       "close": 50539.15,
       "change": 432.69,
@@ -130,7 +130,7 @@
       "source_type": "yahoo",
       "fallback_used": false,
       "cache_used": false,
-      "data_fetched_at": "2026-12-27T22:43:54+08:00",
+      "data_fetched_at": "2026-12-28T21:54:17+08:00",
       "trade_date": "2026-12-24",
       "close": 25187.15,
       "change": 158.19,
@@ -247,7 +247,7 @@
       "source_type": "yahoo",
       "fallback_used": false,
       "cache_used": false,
-      "data_fetched_at": "2026-12-27T22:43:55+08:00",
+      "data_fetched_at": "2026-12-28T21:54:17+08:00",
       "trade_date": "2026-12-24",
       "close": 9743.25,
       "change": -88.02,
@@ -359,32 +359,32 @@
       "id": "taiex",
       "name": "台灣加權指數",
       "market": "TW",
-      "symbol": "^TWII",
-      "source": "Yahoo Finance Chart API (^TWII)",
-      "source_type": "yahoo",
-      "fallback_used": true,
+      "symbol": "IX0001",
+      "source": "富邦 Neo API (IX0001)",
+      "source_type": "fubon",
+      "fallback_used": false,
       "cache_used": false,
-      "data_fetched_at": "2026-12-27T22:43:55+08:00",
-      "trade_date": "2026-12-24",
-      "close": 38040.02,
-      "change": 768.89,
-      "change_pct": 2.06,
-      "open": 37460.48,
-      "high": 38215.63,
-      "low": 37460.48,
-      "prev_close": 37271.13,
-      "prev_date": "2026-12-23",
+      "data_fetched_at": "2026-12-28T21:54:21+08:00",
+      "trade_date": "2026-12-28",
+      "close": 37870.34,
+      "change": -169.68,
+      "change_pct": -0.45,
+      "open": 37965.71,
+      "high": 38220.84,
+      "low": 37208.29,
+      "prev_close": 38040.02,
+      "prev_date": "2026-12-24",
       "ma": {
-        "20": 38930.89,
-        "60": 42644.99,
-        "120": 43983.49,
-        "240": 40515.83
+        "20": 38859.0,
+        "60": 42482.3,
+        "120": 43909.54,
+        "240": 40553.58
       },
       "ma_deviation_pct": {
-        "20": -2.29,
-        "60": -10.8,
-        "120": -13.51,
-        "240": -6.11
+        "20": -2.54,
+        "60": -10.86,
+        "120": -13.75,
+        "240": -6.62
       },
       "above_ma": {
         "20": false,
@@ -412,8 +412,8 @@
             "value": 34847.88
           },
           "amplitude_close_pct": 38.27,
-          "position_pct": 14.55,
-          "days_since_close_high": 54
+          "position_pct": 13.32,
+          "days_since_close_high": 55
         },
         "1y": {
           "window_bars": 252,
@@ -434,42 +434,42 @@
             "value": 27350.77
           },
           "amplitude_close_pct": 81.38,
-          "position_pct": 47.29,
-          "days_since_close_high": 54
+          "position_pct": 46.53,
+          "days_since_close_high": 55
         }
       },
       "drawdown_from_high_pct": {
-        "6m": -23.65,
-        "1y": -23.65
+        "6m": -23.99,
+        "1y": -23.99
       },
       "rebound_from_low_pct": {
-        "6m": 5.57,
-        "1y": 38.49
+        "6m": 5.1,
+        "1y": 37.87
       },
       "range_position_pct": {
-        "6m": 14.55,
-        "1y": 47.29
+        "6m": 13.32,
+        "1y": 46.53
       },
       "consolidation": {
         "days_within_ma20_band": {
-          "3pct": 1,
-          "5pct": 6
+          "3pct": 2,
+          "5pct": 7
         },
         "recent_20d": {
           "high": 42043.09,
           "low": 36102.06,
           "amplitude_pct": 16.46,
-          "position_pct": 32.62,
+          "position_pct": 29.76,
           "days": 20
         },
         "recent_10d": {
           "high": 39520.69,
           "low": 36102.06,
           "amplitude_pct": 9.47,
-          "position_pct": 56.69,
+          "position_pct": 51.72,
           "days": 10
         },
-        "days_since_60d_high": 54
+        "days_since_60d_high": 55
       }
     }
   },
@@ -477,8 +477,8 @@
     "schema_version": 2,
     "available": true,
     "date": "2026-12-24",
-    "filter_mode": "rule_fallback",
-    "fubon_commonstock_used": false,
+    "filter_mode": "fubon_commonstock",
+    "fubon_commonstock_used": true,
     "sources": {
       "twse": "https://openapi.twse.com.tw/v1/exchangeReport/MI_MARGN",
       "tpex": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance",
@@ -490,26 +490,26 @@
     },
     "twse": {
       "available": true,
-      "filter_mode": "rule_fallback",
-      "today_balance": 5305158,
-      "prev_balance": 5295567,
-      "daily_change": 9591,
+      "filter_mode": "fubon_commonstock",
+      "today_balance": 5246063,
+      "prev_balance": 5236536,
+      "daily_change": 9527,
       "daily_change_pct": 0.18,
-      "buy_lots": 111591,
-      "sell_lots": 98365,
+      "buy_lots": 111677,
+      "sell_lots": 98515,
       "cash_repayment_lots": 3635,
-      "today_amount_bn": 6019.55,
-      "collateral_value_bn": 6019.55,
-      "daily_amount_change_bn": 12.51,
-      "buy_turnover_bn": 197.14,
-      "etf_balance": 3236966,
-      "etf_change": -30615,
-      "stock_count": 1061,
-      "etf_count": 260,
-      "priced_stock_count": 1053,
-      "price_coverage_pct": 99.25,
-      "price_source": "twse_openapi",
-      "loan_balance_est_bn": 3611.73,
+      "today_amount_bn": 5912.81,
+      "collateral_value_bn": 5912.81,
+      "daily_amount_change_bn": 12.22,
+      "buy_turnover_bn": 193.91,
+      "etf_balance": 3296061,
+      "etf_change": -30551,
+      "stock_count": 1032,
+      "etf_count": 289,
+      "priced_stock_count": 1032,
+      "price_coverage_pct": 100.0,
+      "price_source": "fubon_commonstock",
+      "loan_balance_est_bn": 3547.69,
       "maintenance_ratio_est_pct": 166.67,
       "warmup_days": 1,
       "confidence": "warming_up",
@@ -534,26 +534,26 @@
     },
     "tpex": {
       "available": true,
-      "filter_mode": "rule_fallback",
-      "today_balance": 1807727,
-      "prev_balance": 1804010,
-      "daily_change": 3717,
+      "filter_mode": "fubon_commonstock",
+      "today_balance": 1803269,
+      "prev_balance": 1799553,
+      "daily_change": 3716,
       "daily_change_pct": 0.21,
-      "buy_lots": 40636,
-      "sell_lots": 35043,
+      "buy_lots": 40634,
+      "sell_lots": 35042,
       "cash_repayment_lots": 1876,
-      "today_amount_bn": 1953.12,
-      "collateral_value_bn": 1953.12,
-      "daily_amount_change_bn": 4.5,
-      "buy_turnover_bn": 68.52,
-      "etf_balance": 110764,
-      "etf_change": 94,
-      "stock_count": 814,
-      "etf_count": 117,
-      "priced_stock_count": 793,
-      "price_coverage_pct": 97.42,
-      "price_source": "tpex_openapi",
-      "loan_balance_est_bn": 1171.87,
+      "today_amount_bn": 1934.9,
+      "collateral_value_bn": 1934.9,
+      "daily_amount_change_bn": 4.47,
+      "buy_turnover_bn": 67.65,
+      "etf_balance": 115222,
+      "etf_change": 95,
+      "stock_count": 799,
+      "etf_count": 132,
+      "priced_stock_count": 799,
+      "price_coverage_pct": 100.0,
+      "price_source": "fubon_commonstock",
+      "loan_balance_est_bn": 1160.94,
       "maintenance_ratio_est_pct": 166.67,
       "warmup_days": 1,
       "confidence": "warming_up",
@@ -578,26 +578,26 @@
     },
     "total": {
       "available": true,
-      "filter_mode": "rule_fallback",
-      "today_balance": 7112885,
-      "prev_balance": 7099577,
-      "daily_change": 13308,
+      "filter_mode": "fubon_commonstock",
+      "today_balance": 7049332,
+      "prev_balance": 7036089,
+      "daily_change": 13243,
       "daily_change_pct": 0.19,
-      "buy_lots": 152227,
-      "sell_lots": 133408,
+      "buy_lots": 152311,
+      "sell_lots": 133557,
       "cash_repayment_lots": 5511,
-      "today_amount_bn": 7972.67,
-      "collateral_value_bn": 7972.67,
-      "daily_amount_change_bn": 17.01,
-      "buy_turnover_bn": 265.66,
-      "etf_balance": 3347730,
-      "etf_change": -30521,
-      "stock_count": 1875,
-      "etf_count": 377,
-      "priced_stock_count": 1846,
-      "price_coverage_pct": 98.45,
-      "price_source": "public_openapi",
-      "loan_balance_est_bn": 4783.6,
+      "today_amount_bn": 7847.71,
+      "collateral_value_bn": 7847.71,
+      "daily_amount_change_bn": 16.69,
+      "buy_turnover_bn": 261.56,
+      "etf_balance": 3411283,
+      "etf_change": -30456,
+      "stock_count": 1831,
+      "etf_count": 421,
+      "priced_stock_count": 1831,
+      "price_coverage_pct": 100.0,
+      "price_source": "fubon_commonstock",
+      "loan_balance_est_bn": 4708.63,
       "maintenance_ratio_est_pct": 166.67,
       "warmup_days": 1,
       "confidence": "warming_up",
@@ -620,9 +620,7 @@
         "change_pct": 0.0
       }
     },
-    "errors": [
-      "富邦 COMMONSTOCK 輔助失敗（改用公開收盤價備援與代號規則）：No module named 'fubon_neo'"
-    ],
+    "errors": [],
     "history_file": "/data/data/com.termux/files/home/github/actions_exercise/output/margin_history.json",
     "estimation": {
       "method": "rolling_cost_estimate",
@@ -633,7 +631,7 @@
     },
     "maintenance": {
       "available": true,
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "stale": false,
       "definition": "official_exchange_keep_rate",
       "thresholds": {
@@ -645,12 +643,12 @@
       },
       "twse": {
         "available": true,
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "stale": false,
-        "keep_rate": 166.62,
-        "change_1d_pp": 2.74,
-        "change_5d_pp": -6.17,
-        "consecutive_down_days": 0,
+        "keep_rate": 165.09,
+        "change_1d_pp": -1.53,
+        "change_5d_pp": -5.81,
+        "consecutive_down_days": 1,
         "warnings": {
           "below_140": false,
           "below_130": false,
@@ -659,17 +657,13 @@
           "rapid_drop_5d": true
         },
         "call_metrics": {
-          "below_threshold_acc_num": 229,
-          "call_acc_num": 18,
-          "call_amt_twd": 10743000,
-          "dispose_acc_num": 11,
-          "dispose_amt_twd": 14073250
+          "below_threshold_acc_num": 177,
+          "call_acc_num": 40,
+          "call_amt_twd": 10695000,
+          "dispose_acc_num": 23,
+          "dispose_amt_twd": 29832820
         },
         "history": [
-          {
-            "date": "2026-09-29",
-            "keep_rate": 192.45
-          },
           {
             "date": "2026-09-30",
             "keep_rate": 194.5
@@ -905,6 +899,10 @@
           {
             "date": "2026-12-24",
             "keep_rate": 166.62
+          },
+          {
+            "date": "2026-12-28",
+            "keep_rate": 165.09
           }
         ],
         "history_source": "https://www.twse.com.tw/rwd/zh/marginTrading/BFIJ3U_TREND?response=json&days=60",
@@ -914,12 +912,12 @@
       },
       "tpex": {
         "available": true,
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "stale": false,
-        "keep_rate": 165.75,
-        "change_1d_pp": 2.56,
-        "change_5d_pp": -5.66,
-        "consecutive_down_days": 0,
+        "keep_rate": 164.19,
+        "change_1d_pp": -1.56,
+        "change_5d_pp": -5.45,
+        "consecutive_down_days": 1,
         "warnings": {
           "below_140": false,
           "below_130": false,
@@ -929,16 +927,12 @@
         },
         "call_metrics": {
           "below_threshold_acc_num": null,
-          "call_acc_num": 7871,
+          "call_acc_num": 9090,
           "call_amt_twd": 0,
-          "dispose_acc_num": 8,
-          "dispose_amt_twd": 37850
+          "dispose_acc_num": 9,
+          "dispose_amt_twd": 0
         },
         "history": [
-          {
-            "date": "2026-10-27",
-            "keep_rate": 177.51
-          },
           {
             "date": "2026-10-28",
             "keep_rate": 184.34
@@ -1106,6 +1100,10 @@
           {
             "date": "2026-12-24",
             "keep_rate": 165.75
+          },
+          {
+            "date": "2026-12-28",
+            "keep_rate": 164.19
           }
         ],
         "history_source": "https://www.tpex.org.tw/www/zh-tw/dashboardOtc/marginTrend?lang=zh-tw&days=60",
