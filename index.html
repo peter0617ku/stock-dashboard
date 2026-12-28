@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Stock Dashboard</title>
     <meta name="robots" content="noindex,nofollow,noarchive">
     <meta name="referrer" content="no-referrer">
     <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261227-4">
+    <link rel="stylesheet" href="style.css?v=20261229-1">
+    <link rel="stylesheet" href="report-viewer.css?v=20261229-1">
 </head>
 <body>
 <div class="container">
@@ -256,9 +257,11 @@
         <button type="button" id="reportLightboxPrev" class="report-lightbox-nav">‹ 上一張</button>
         <span id="reportLightboxCounter" class="report-lightbox-counter">1 / 1</span>
         <button type="button" id="reportLightboxNext" class="report-lightbox-nav">下一張 ›</button>
-        <span class="report-lightbox-hint">點擊／雙指縮放，放大後可拖曳移動</span>
+        <span class="report-lightbox-hint">雙擊／雙指縮放，放大後可拖曳移動</span>
     </div>
 </div>
-<script src="app.js?v=20261228-1"></script>
+<script src="report-viewer-config.js?v=20261229-1"></script>
+<script src="report-viewer.js?v=20261229-1"></script>
+<script src="app.js?v=20261229-1"></script>
 </body>
 </html>
