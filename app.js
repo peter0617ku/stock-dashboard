@@ -111,7 +111,16 @@ function rowPassesFilters(row, f) {
 
   const portfolio = String(row["In Portfolio?"] ?? "").trim().toUpperCase();
   if (f.portfolio && portfolio !== f.portfolio) return false;
-  if (f.ma && !(
+  if (f.ma === "below_any_ma") {
+    const maCols = ["above_ma20", "above_ma60", "above_ma120", "above_ma240"];
+    const isBelow = maCols.some(col => {
+      const value = row[col];
+      return value === false
+        || String(value).trim().toLowerCase() === "false"
+        || String(value).trim() === "0";
+    });
+    if (!isBelow) return false;
+  } else if (f.ma && !(
     row[f.ma] === true ||
     String(row[f.ma]).trim().toLowerCase() === "true" ||
     String(row[f.ma]).trim() === "1"
@@ -138,7 +147,8 @@ function updateFilterSummary() {
   add("28 PEG", f.peg28Min, f.peg28Max);
   add("分數", f.scoreMin, f.scoreMax);
   if (f.portfolio) labels.push(f.portfolio === "YES" ? "僅在庫存" : "僅不在庫存");
-  if (f.ma) labels.push(`站上 ${f.ma.replace("above_ma","MA")}`);
+  if (f.ma === "below_any_ma") labels.push("跌破任一均線");
+  else if (f.ma) labels.push(`站上 ${f.ma.replace("above_ma","MA")}`);
   const peType = document.getElementById("peType").value === "adjusted"
     ? "修正 PE（缺值回退原始 PE）" : "原始 PE";
   if (labels.some(x => x.includes("PE"))) labels.push(`使用${peType}`);
