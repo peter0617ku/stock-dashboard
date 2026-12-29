@@ -3,14 +3,31 @@ let allStockData = [];
 let activeFilterState = {};
 let aiPicksByStockId = new Map();
 
+const DAY_CHANGE_COLUMN_KEY = "__dayChange";
+const HIDDEN_TABLE_COLUMNS = new Set(["Day Change", "Day Change %", "Quote Date"]);
+
 const columnOrder = [
-  "編號", "報告日期", "投顧機構", "公司名稱", "stock_id",
+  "編號", "報告日期", "投顧機構", "公司名稱", DAY_CHANGE_COLUMN_KEY, "stock_id",
   "26年eps", "26年eps yoy", "26年本益比", "26年本益比(修正)", "26年PEG",
   "27年eps", "27年eps yoy", "27年本益比", "27年本益比(修正)", "27年PEG",
   "28年eps", "28年eps yoy", "28年本益比", "28年本益比(修正)", "28年PEG",
   "投資價值分數", "Price(Est)", "ref_price",
   "above_ma20", "above_ma60", "above_ma120", "above_ma240", "In Portfolio?"
 ];
+
+// Day Change % numeric sort: null stays at the end in both directions.
+DataTable.ext.type.order["day-change-asc"] = function(a, b) {
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a - b;
+};
+DataTable.ext.type.order["day-change-desc"] = function(a, b) {
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return b - a;
+};
 
 const columnTitleMap = {
   "ref_price": "Ref Price",
@@ -243,6 +260,55 @@ function escapeHtml(value) {
     '"': "&quot;",
     "'": "&#39;"
   }[ch]));
+}
+
+function formatSignedDayChange(value, digits = 2) {
+  const threshold = 0.5 * Math.pow(10, -digits);
+  const normalized = Math.abs(value) < threshold ? 0 : value;
+  const sign = normalized > 0 ? "+" : normalized < 0 ? "-" : "";
+  return `${sign}${Math.abs(normalized).toFixed(digits)}`;
+}
+
+function getDayChangeInfo(row) {
+  const change = numeric(row?.["Day Change"]);
+  const changePct = numeric(row?.["Day Change %"]);
+  if (change === null || changePct === null) return null;
+
+  const threshold = 0.005;
+  const normalizedChange = Math.abs(change) < threshold ? 0 : change;
+  const normalizedPct = Math.abs(changePct) < threshold ? 0 : changePct;
+  let direction = "flat";
+  if (normalizedChange > 0 || (normalizedChange === 0 && normalizedPct > 0)) direction = "up";
+  else if (normalizedChange < 0 || (normalizedChange === 0 && normalizedPct < 0)) direction = "down";
+
+  return {
+    direction,
+    change: normalizedChange,
+    changePct: normalizedPct,
+    text: `${formatSignedDayChange(normalizedChange, 2)} (${formatSignedDayChange(normalizedPct, 2)}%)`
+  };
+}
+
+function getQuoteDateLabel(row) {
+  const quoteDate = String(row?.["Quote Date"] ?? "").trim();
+  return quoteDate || "未提供";
+}
+
+function buildDayChangeTitle(row) {
+  const info = getDayChangeInfo(row);
+  const dateLabel = getQuoteDateLabel(row);
+  if (!info) return `報價交易日：${dateLabel}｜當日漲跌：無資料`;
+  return `報價交易日：${dateLabel}｜當日漲跌：${info.text}`;
+}
+
+function renderDayChangeCell(row, type) {
+  if (type === "sort" || type === "type") return numeric(row?.["Day Change %"]);
+  const info = getDayChangeInfo(row);
+  if (!info) {
+    return `<span class="day-change day-change-null" aria-label="當日漲跌無資料">-</span>`;
+  }
+  const directionLabel = info.direction === "up" ? "上漲" : info.direction === "down" ? "下跌" : "平盤";
+  return `<span class="day-change day-change-${info.direction}" aria-label="當日${directionLabel} ${escapeHtml(info.text)}">${escapeHtml(info.text)}</span>`;
 }
 
 function renderCell(key, value, row, type) {
@@ -1367,11 +1433,30 @@ function initDashboard(data) {
   document.getElementById("summaryBar").innerHTML =
     `📊 共 <b>${total}</b> 檔股票　｜　🟢 在庫存 <b>${portfolioCount}</b> 檔　｜　🔴 不在庫存 <b>${total - portfolioCount}</b> 檔`;
 
-  const columns = columnOrder.filter(col => data.some(row => Object.prototype.hasOwnProperty.call(row, col))).map(key => ({
-    title: columnTitleMap[key] || key,
-    data: key,
-    render: (value, type, row) => renderCell(key, value, row, type)
-  }));
+  const columns = columnOrder
+    .filter(col =>
+      col === DAY_CHANGE_COLUMN_KEY ||
+      (!HIDDEN_TABLE_COLUMNS.has(col) && data.some(row => Object.prototype.hasOwnProperty.call(row, col)))
+    )
+    .map(key => {
+      if (key === DAY_CHANGE_COLUMN_KEY) {
+        return {
+          title: "漲跌",
+          data: null,
+          type: "day-change",
+          searchable: false,
+          render: (value, type, row) => renderDayChangeCell(row, type),
+          createdCell: (td, cellData, rowData) => {
+            td.title = buildDayChangeTitle(rowData);
+          }
+        };
+      }
+      return {
+        title: columnTitleMap[key] || key,
+        data: key,
+        render: (value, type, row) => renderCell(key, value, row, type)
+      };
+    });
 
   DataTable.ext.search.push(function(settings, searchData, dataIndex) {
     if (!table || settings.nTable.id !== "stockTable") return true;

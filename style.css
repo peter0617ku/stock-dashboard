@@ -123,6 +123,24 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
 .peg-high { background: #da3633; color: white; }
 .stock-id { font-weight: 700; color: #58a6ff; }
 .company-name { font-weight: 600; color: #fff; }
+.day-change {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.day-change-up { color: #ff7b72; background: rgba(248, 81, 73, .14); border-color: rgba(248, 81, 73, .38); }
+.day-change-down { color: #7ee787; background: rgba(46, 160, 67, .14); border-color: rgba(46, 160, 67, .38); }
+.day-change-flat { color: #c9d1d9; background: #30363d; border-color: #484f58; }
+.day-change-null { color: #9da7b3; background: transparent; border-color: transparent; padding-left: 0; padding-right: 0; }
 .ai-pick-badge {
     display: inline-block;
     margin-left: 5px;
