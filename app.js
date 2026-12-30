@@ -1315,6 +1315,52 @@ function marketRegimeClass(regime) {
   return "market-regime-trend";
 }
 
+const PODCAST_SOURCE_LABELS = {
+  spotify: "Spotify",
+  youtube: "YouTube CC",
+};
+
+function renderMarketPodcasts(container, summaries) {
+  if (!container) return;
+  container.replaceChildren();
+  const items = summaries && typeof summaries === "object" && !Array.isArray(summaries)
+    && Array.isArray(summaries.items)
+    ? summaries.items.filter(item =>
+        item && typeof item === "object" && !Array.isArray(item)
+        && isNonEmptyString(item.summary)
+      )
+    : [];
+  if (!items.length) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  const dateText = isNonEmptyString(summaries.date) ? `（${summaries.date.trim()}）` : "";
+  container.appendChild(createEl("h4", "", `🎙️ Podcast 重點摘要${dateText}`));
+  items.forEach(item => {
+    const card = createEl("div", "podcast-summary-item");
+    const header = createEl("div", "podcast-summary-header");
+    const showName = isNonEmptyString(item.show_name) ? item.show_name.trim() : "Podcast";
+    header.appendChild(createEl("span", "market-category-tag podcast-show-tag", showName));
+    const sourceKey = isNonEmptyString(item.transcript_source)
+      ? item.transcript_source.trim().toLowerCase()
+      : "";
+    const sourceLabel = PODCAST_SOURCE_LABELS[sourceKey] || sourceKey;
+    if (sourceLabel) {
+      header.appendChild(createEl("span", "podcast-summary-meta", `逐字稿：${sourceLabel}`));
+    }
+    if (isNonEmptyString(item.episode_date)) {
+      header.appendChild(createEl("span", "podcast-summary-meta", item.episode_date.trim()));
+    }
+    card.appendChild(header);
+    if (isNonEmptyString(item.episode_title)) {
+      card.appendChild(createEl("div", "podcast-summary-title", item.episode_title.trim()));
+    }
+    card.appendChild(createEl("p", "podcast-summary-text", item.summary.trim()));
+    container.appendChild(card);
+  });
+}
+
 function hideMarketAi() {
   marketAiState = "failed";
   const panel = document.getElementById("marketAiPanel");
@@ -1341,6 +1387,7 @@ function renderMarketAi(data) {
   const regimeRow = document.getElementById("marketAiRegimeRow");
   const regimeEl = document.getElementById("marketAiRegime");
   const summaryEl = document.getElementById("marketAiSummary");
+  const podcastsEl = document.getElementById("marketAiPodcasts");
   const technicalEl = document.getElementById("marketAiTechnical");
   const fundamentalEl = document.getElementById("marketAiFundamental");
   const leftSideEl = document.getElementById("marketAiLeftSide");
@@ -1381,6 +1428,7 @@ function renderMarketAi(data) {
   summaryEl.textContent = data.summary.trim();
   summaryEl.hidden = false;
 
+  renderMarketPodcasts(podcastsEl, data.podcast_summaries);
   renderMarketListBlock(technicalEl, "📐 技術位階解讀", data.technical_position);
   renderMarketFundamentalBlock(fundamentalEl, data.fundamental_macro);
   renderMarketListBlock(leftSideEl, "🧭 左側價值觀察", data.left_side_view);

@@ -10,6 +10,15 @@
   - 警戒門檻：140% 預警、130% 舊制參考、120% 現行追繳線（2026-11-24 起）、5 日快跌 5 個百分點（程式碼另有單日快跌 3 個百分點）。
 - 完整口徑與輸出欄位見 `actions_exercise/README.md`。
 
+## 大盤 AI 分析與 Podcast 摘要
+
+- `market_ai_analysis.json` 由 `actions_exercise/local/run_local.sh` 的大盤 AI 流程產生，並包含可選的 `podcast_summaries` 欄位（0–2 筆）。
+- 前端在既有「🌎 大盤 AI 分析」面板中，摘要下方新增「🎙️ Podcast 重點摘要」子區塊（`index.html` 的 `#marketAiPodcasts`）：
+  - 每筆顯示節目名稱、逐字稿來源（Spotify / YouTube CC）、單集日期與標題，以及 100–150 字摘要。
+  - 資料來源：《兆華與股惑仔》（Spotify 逐字稿）與《游庭皓的財經皓角》（YouTube 自動字幕優先，Spotify fallback），由 `actions_exercise/shared/scripts/generate_podcast_ai.sh` 產生摘要。
+  - 若 `podcast_summaries` 缺失、不是物件、`items` 非陣列或為空陣列，只隱藏此子區塊，不影響整個大盤 AI 分析顯示。
+  - 大盤 AI 面板本身的必要欄位檢查（`data_date`、`summary`、技術面／基本面／左側觀察／風險／來源）維持不變；`sources` 為空或缺少必要欄位時才會隱藏整個面板。
+
 ## 加密研究報告預覽與 Lightbox
 
 - `reports/` 內只存在加密形式：`manifest.enc` 與隨機雜湊檔名的 `.bin`；目錄內不得有明文圖片、明文索引或密碼檔。

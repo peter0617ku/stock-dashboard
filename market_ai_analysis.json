@@ -121,5 +121,29 @@
       "url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=124900"
     }
   ],
-  "disclaimer": "AI 分析僅供參考，不構成投資建議。"
+  "disclaimer": "AI 分析僅供參考，不構成投資建議。",
+  "podcast_summaries": {
+    "schema_version": 1,
+    "generated_at": "2026-12-31T00:57:24+08:00",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "date": "2026-12-30",
+    "items": [
+      {
+        "show_key": "zhaohua",
+        "show_name": "兆華與股惑仔",
+        "episode_title": "EP1256｜2027年輝達會被Google超車，ASIC當道？還沒有大漲的純AI股就是電力，年底整理庫存，如何減痛換股？ft.產業隊長 張捷",
+        "episode_date": "2026-12-30",
+        "transcript_source": "spotify",
+        "summary": "兆華與股惑仔聚焦台股拉尾盤上漲近300點、成交量偏低，來賓張捷分析輝達與Google自研晶片競爭，認為輝達成長趨緩但仍有修復空間；舊AI持股可思考部分調整，關注資安、機器人、PQC與電力，並指電力是AI瓶頸，太陽能與電網設備具政策及在地化題材。"
+      },
+      {
+        "show_key": "yutinghao",
+        "show_name": "游庭皓的財經皓角",
+        "episode_title": "2026/12/30(三)標普死亡交叉 美債回5%!2027年資金大考驗 全球經濟被綁架?【早晨財經速解讀】",
+        "episode_date": "2026-12-30",
+        "transcript_source": "youtube",
+        "summary": "游庭皓指出標普500出現死亡交叉、美債殖利率回升至5%附近，市場關注利率與AI資本支出兩大變數；節目分析雲端資本支出至2027年仍高、2028年恐放緩，並留意融資成本與信用利差。台股量縮小跌，短線參考有限，長期仍看AI生產力與變現。"
+      }
+    ]
+  }
 }
