@@ -1356,7 +1356,13 @@ function renderMarketPodcasts(container, summaries) {
     if (isNonEmptyString(item.episode_title)) {
       card.appendChild(createEl("div", "podcast-summary-title", item.episode_title.trim()));
     }
-    card.appendChild(createEl("p", "podcast-summary-text", item.summary.trim()));
+    const summaryText = item.summary
+      .replace(/\r\n?/g, "\n")
+      .split("\n")
+      .map(line => line.trimEnd())
+      .join("\n")
+      .trim();
+    card.appendChild(createEl("p", "podcast-summary-text", summaryText));
     container.appendChild(card);
   });
 }

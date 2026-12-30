@@ -538,7 +538,15 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
 .podcast-summary-header .podcast-show-tag { margin-bottom: 0; background: #6e40c9; }
 .podcast-summary-meta { color: #9da7b3; font-size: 11px; line-height: 1.5; }
 .podcast-summary-title { color: #c9d1d9; font-size: 12px; line-height: 1.55; margin-bottom: 4px; }
-.podcast-summary-text { color: #d0d7de; font-size: 13px; line-height: 1.75; margin: 0; }
+.podcast-summary-text {
+    color: #d0d7de;
+    font-size: 13px;
+    line-height: 1.85;
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
 @media (max-width: 1100px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
     .us-market-row { grid-template-columns: 1fr; }
