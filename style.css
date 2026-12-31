@@ -123,6 +123,34 @@ table.dataTable tbody tr:hover { background: #313846 !important; }
 .peg-high { background: #da3633; color: white; }
 .stock-id { font-weight: 700; color: #58a6ff; }
 .company-name { font-weight: 600; color: #fff; }
+.yahoo-stock-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 0 6px;
+    padding: 2px 8px;
+    border: 1px solid #c084fc;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.18);
+    color: #e9d5ff;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.55;
+    vertical-align: middle;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.yahoo-stock-link:hover {
+    background: rgba(168, 85, 247, 0.32);
+    color: #f3e8ff;
+}
+.yahoo-stock-link:focus-visible {
+    outline: 2px solid #d8b4fe;
+    outline-offset: 2px;
+}
 .day-change {
     display: inline-flex;
     align-items: center;

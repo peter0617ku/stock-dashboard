@@ -2,6 +2,7 @@ let table;
 let allStockData = [];
 let activeFilterState = {};
 let aiPicksByStockId = new Map();
+let yahooSymbolByStockId = new Map();
 
 const DAY_CHANGE_COLUMN_KEY = "__dayChange";
 const HIDDEN_TABLE_COLUMNS = new Set(["Day Change", "Day Change %", "Quote Date"]);
@@ -262,6 +263,64 @@ function escapeHtml(value) {
   }[ch]));
 }
 
+function buildYahooStockUrl(yahooSymbol, fallbackSymbol) {
+  const symbol = String(yahooSymbol ?? "").trim() || String(fallbackSymbol ?? "").trim();
+  if (!symbol) return "";
+  return `https://tw.stock.yahoo.com/quote/${encodeURIComponent(symbol)}`;
+}
+
+function yahooLinkAriaLabel(name, stockId) {
+  const label = String(name ?? "").trim() || String(stockId ?? "").trim() || "個股";
+  return `在 Yahoo 奇摩股市查看 ${label}`;
+}
+
+function resolveYahooSymbol(stockId, explicitYahooSymbol) {
+  const explicit = String(explicitYahooSymbol ?? "").trim();
+  if (explicit) return explicit;
+  const id = String(stockId ?? "").trim();
+  return id ? (yahooSymbolByStockId.get(id) || "") : "";
+}
+
+function createYahooStockLink(stockId, name, explicitYahooSymbol) {
+  const id = String(stockId ?? "").trim();
+  const explicit = String(explicitYahooSymbol ?? "").trim();
+  const symbol = resolveYahooSymbol(id, explicit);
+  const url = buildYahooStockUrl(symbol, id);
+  if (!url) return null;
+  const label = yahooLinkAriaLabel(name, id);
+  const link = createEl("a", "yahoo-stock-link", "Y! ↗");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.title = label;
+  link.setAttribute("aria-label", label);
+  if (id) link.dataset.stockId = id;
+  if (explicit) link.dataset.yahooSymbol = explicit;
+  return link;
+}
+
+function renderYahooStockLinkHtml(explicitYahooSymbol, stockId, name) {
+  const id = String(stockId ?? "").trim();
+  const explicit = String(explicitYahooSymbol ?? "").trim();
+  const symbol = resolveYahooSymbol(id, explicit);
+  const url = buildYahooStockUrl(symbol, id);
+  if (!url) return "";
+  const label = escapeHtml(yahooLinkAriaLabel(name, id));
+  const idAttr = id ? ` data-stock-id="${escapeHtml(id)}"` : "";
+  const symbolAttr = explicit ? ` data-yahoo-symbol="${escapeHtml(explicit)}"` : "";
+  return `<a class="yahoo-stock-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="${label}" aria-label="${label}"${idAttr}${symbolAttr}>Y! ↗</a>`;
+}
+
+function refreshYahooStockLinks() {
+  document.querySelectorAll("a.yahoo-stock-link").forEach(link => {
+    const explicit = String(link.dataset.yahooSymbol ?? "").trim();
+    const stockId = String(link.dataset.stockId ?? "").trim();
+    const symbol = explicit || (stockId ? (yahooSymbolByStockId.get(stockId) || "") : "");
+    const url = buildYahooStockUrl(symbol, stockId);
+    if (url) link.href = url;
+  });
+}
+
 function formatSignedDayChange(value, digits = 2) {
   const threshold = 0.5 * Math.pow(10, -digits);
   const normalized = Math.abs(value) < threshold ? 0 : value;
@@ -357,11 +416,12 @@ function renderCell(key, value, row, type) {
   if (key === "公司名稱") {
     const safeName = escapeHtml(value);
     const stockId = String(row?.stock_id ?? "").trim();
+    const yahooLink = renderYahooStockLinkHtml(row?.yahoo_symbol, stockId, value);
     const aiBadge = aiPicksByStockId.has(stockId)
       ? ' <span class="ai-pick-badge" title="AI 推薦標的">🤖 AI</span>'
       : "";
     const reportButton = renderReportPreviewButton(row);
-    return `<span class="company-name">${safeName}</span>${aiBadge}${reportButton}`;
+    return `<span class="company-name">${safeName}</span>${yahooLink}${aiBadge}${reportButton}`;
   }
   return escapeHtml(value);
 }
@@ -423,7 +483,11 @@ function renderAiCard(pick) {
   const rank = numeric(pick.rank);
   const rankEl = createEl("span", "ai-rank", `#${rank !== null ? rank : "-"}`);
   const titleWrap = createEl("div", "ai-card-title");
-  titleWrap.appendChild(createEl("div", "ai-company", pick.name || "未命名公司"));
+  const companyName = pick.name || "未命名公司";
+  const companyEl = createEl("div", "ai-company", companyName);
+  const yahooLink = createYahooStockLink(pick.stock_id, pick.name || pick.stock_id || companyName, pick.yahoo_symbol);
+  if (yahooLink) companyEl.appendChild(yahooLink);
+  titleWrap.appendChild(companyEl);
 
   const meta = createEl("div", "ai-meta");
   meta.appendChild(createEl("span", "ai-stock-id", pick.stock_id));
@@ -476,7 +540,11 @@ function renderWarningCard(warning) {
   const card = createEl("article", `ai-warning-card${severe ? " ai-warning-severe" : ""}`);
   const head = createEl("div", "ai-warning-head");
   const titleWrap = createEl("div", "ai-card-title");
-  titleWrap.appendChild(createEl("div", "ai-company", warning.name || "未命名公司"));
+  const companyName = warning.name || "未命名公司";
+  const companyEl = createEl("div", "ai-company", companyName);
+  const yahooLink = createYahooStockLink(warning.stock_id, warning.name || warning.stock_id || companyName, warning.yahoo_symbol);
+  if (yahooLink) companyEl.appendChild(yahooLink);
+  titleWrap.appendChild(companyEl);
 
   const meta = createEl("div", "ai-meta");
   meta.appendChild(createEl("span", "ai-stock-id", warning.stock_id));
@@ -1010,12 +1078,15 @@ function buildMarketIndexCard(key, entry, isTaiex) {
 
   const head = createEl("div", "index-card-head");
   const titleWrap = createEl("div", "index-title-wrap");
+  const displayName = isNonEmptyString(entry.name) ? entry.name.trim() : (MARKET_DEFAULT_NAMES[key] || key);
   const nameEl = createEl("div", "index-name");
-  nameEl.appendChild(document.createTextNode(
-    isNonEmptyString(entry.name) ? entry.name.trim() : (MARKET_DEFAULT_NAMES[key] || key)
-  ));
+  nameEl.appendChild(document.createTextNode(displayName));
   if (isNonEmptyString(entry.symbol)) {
     nameEl.appendChild(createEl("span", "index-symbol", entry.symbol.trim()));
+  }
+  if (isTaiex) {
+    const yahooLink = createYahooStockLink("", displayName, "^TWII");
+    if (yahooLink) nameEl.appendChild(yahooLink);
   }
   titleWrap.appendChild(nameEl);
   head.appendChild(titleWrap);
@@ -1482,6 +1553,13 @@ function loadMarketAi() {
 
 function initDashboard(data) {
   allStockData = data;
+  yahooSymbolByStockId = new Map();
+  data.forEach(row => {
+    const id = String(row?.stock_id ?? "").trim();
+    const symbol = String(row?.yahoo_symbol ?? "").trim();
+    if (id && symbol) yahooSymbolByStockId.set(id, symbol);
+  });
+  refreshYahooStockLinks();
   const total = data.length;
   const portfolioCount = data.filter(x => String(x["In Portfolio?"]).trim().toUpperCase() === "YES").length;
   document.getElementById("summaryBar").innerHTML =
